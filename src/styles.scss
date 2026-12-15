@@ -1,10 +1,13 @@
-
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
 @use '@angular/material' as mat;
+
+$cridec-green: #165735;
+$cridec-green-light: #2E7D32;
+$cridec-gold: #E2B23A;
+$cridec-red: #7A2E2E;
+$cridec-beige: #F7F4EF;
+$cridec-white: #FFFFFF;
+$cridec-text: #24332B;
+$cridec-border: #E4E0D7;
 
 html {
   height: 100%;
@@ -18,43 +21,148 @@ html {
   ));
 }
 
-body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
-  color-scheme: light;
-
-  // Set a default background, font and text colors for the application using
-  // Angular Material's system-level CSS variables. Learn more about these
-  // variables at https://material.angular.dev/guide/system-variables
-  background-color: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
-  font: var(--mat-sys-body-medium);
-
-  // Reset the user agent margin.
-  margin: 0;
-  height: 100%;
-}
-/* You can add global styles to this file, and also import other style files */
 @font-face {
   font-family: 'Titulos';
   src: url('./assets/fonts/Franklin-Gothic-Heavy-Regular.ttf') format('truetype');
+  font-display: swap;
 }
 
 @font-face {
   font-family: 'Parrafos';
   src: url('./assets/fonts/Montserrat-Regular.ttf') format('truetype');
+  font-display: swap;
 }
 
 @font-face {
   font-family: 'Especial';
   src: url('./assets/fonts/Montserrat-ThinItalic.ttf') format('truetype');
+  font-display: swap;
 }
 
-h1, h2, h3, h4, h5{
-  font-family: "Titulos";
+:root {
+  --cridec-green: #165735;
+  --cridec-green-light: #2E7D32;
+  --cridec-gold: #E2B23A;
+  --cridec-red: #7A2E2E;
+  --cridec-beige: #F7F4EF;
+  --cridec-white: #FFFFFF;
+  --cridec-text: #24332B;
+  --cridec-border: #E4E0D7;
 }
 
-p{
-  font-family: "Parrafos";
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  color-scheme: light;
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--cridec-beige);
+  color: var(--cridec-text);
+  font-family: 'Parrafos', sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: 'Titulos', sans-serif;
+  color: var(--cridec-green);
+  line-height: 1.15;
+}
+
+p,
+span,
+a,
+button,
+label,
+input,
+textarea,
+select {
+  font-family: 'Parrafos', sans-serif;
+}
+
+a {
+  color: var(--cridec-green);
+}
+
+.container {
+  width: min(1140px, calc(100% - 32px));
+}
+
+.page-section {
+  padding: 72px 0;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-bottom: 42px;
+  text-align: center;
+}
+
+.section-heading::before,
+.section-heading::after {
+  content: '';
+  width: 52px;
+  height: 3px;
+  border-radius: 10px;
+  background: var(--cridec-gold);
+}
+
+.section-heading h1,
+.section-heading h2 {
+  margin: 0;
+  color: var(--cridec-green);
+  letter-spacing: .5px;
+}
+
+.btn-cridec {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 11px 22px;
+  border: 2px solid var(--cridec-green);
+  border-radius: 28px;
+  background: var(--cridec-green);
+  color: var(--cridec-white) !important;
+  text-decoration: none;
+  font-weight: 700;
+  transition: .25s ease;
+}
+
+.btn-cridec:hover {
+  border-color: var(--cridec-gold);
+  background: var(--cridec-gold);
+  color: var(--cridec-green) !important;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 767px) {
+  .page-section {
+    padding: 52px 0;
+  }
+
+  .section-heading {
+    gap: 10px;
+    margin-bottom: 30px;
+  }
+
+  .section-heading::before,
+  .section-heading::after {
+    width: 28px;
+  }
 }

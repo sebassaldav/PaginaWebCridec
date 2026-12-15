@@ -1,0 +1,20 @@
+:host {
+  display: block;
+  min-height: 70vh;
+  padding: 80px 0;
+  background: var(--cridec-beige);
+}
+
+:host > p {
+  width: min(900px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 45px;
+  border-left: 5px solid var(--cridec-gold);
+  border-radius: 12px;
+  background: var(--cridec-white);
+  color: var(--cridec-green);
+  font-family: 'Titulos', sans-serif;
+  font-size: 1.6rem;
+  text-align: center;
+  box-shadow: 0 8px 25px rgba(36, 51, 43, .07);
+}
