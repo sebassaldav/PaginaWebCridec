@@ -1,5 +1,10 @@
-export const environment = {
+import { Environment } from './environment.model';
+
+export const environment: Environment = {
   production: false,
-  spaceID: '0i5gqloer3q5',
-  accessToken: 'Cchnmy6X-rY0FDXKp031wE43GFucsm7mWRg1VUhTTl0'
+  contentful: {
+    spaceId: '',
+    accessToken: '',
+    environmentId: 'master'
+  }
 };
