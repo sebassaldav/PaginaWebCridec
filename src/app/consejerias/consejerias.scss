@@ -1,0 +1,31 @@
+:host {
+  display: block;
+  min-height: 70vh;
+  padding: 72px 0;
+  background: var(--cridec-beige);
+}
+
+.card {
+  border: 0;
+  border-top: 5px solid var(--cridec-gold);
+  border-radius: 14px;
+  background: var(--cridec-white);
+  box-shadow: 0 9px 28px rgba(36, 51, 43, .09);
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 20px 25px;
+  background: var(--cridec-green);
+  color: var(--cridec-white);
+  font-family: 'Titulos', sans-serif;
+  font-size: 1.25rem;
+}
+
+.card-body {
+  padding: 28px;
+}
+
+.card-title {
+  color: var(--cridec-green);
+}

@@ -7,7 +7,7 @@ import { Solicitudes } from './solicitudes/solicitudes';
 import { Noticias } from './noticias/noticias';
 import { Multimedia } from './multimedia/multimedia';
 import { Contacto } from './contacto/contacto';
-import { Glosario } from './glosario/glosario';
+
 
 export const routes: Routes = [
 
@@ -42,9 +42,5 @@ export const routes: Routes = [
   {
     path:'contacto',
     component: Contacto
-  },
-  {
-    path:'glosario',
-    component: Glosario
   }
 ];

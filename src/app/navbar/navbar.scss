@@ -1,4 +1,125 @@
+.site-header {
+  position: relative;
+  z-index: 10;
+  background: var(--cridec-white);
+  box-shadow: 0 2px 14px rgba(22, 87, 53, .08);
+}
+
+.brand-strip {
+  background: var(--cridec-green);
+  color: var(--cridec-white);
+}
+
+.brand-inner {
+  min-height: 118px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-title {
+  color: var(--cridec-white);
+  font-family: 'Titulos', sans-serif;
+  font-size: clamp(1.35rem, 2.5vw, 2.1rem);
+  line-height: 1.05;
+  text-decoration: none;
+}
+
+.brand-tagline {
+  margin-top: 8px;
+  color: var(--cridec-gold);
+  font-family: 'Especial', sans-serif;
+  font-size: .95rem;
+  letter-spacing: .4px;
+}
+
+.brand-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 120px;
+  min-height: 72px;
+}
+
+.brand-logo img {
+  max-width: 120px;
+  max-height: 72px;
+  object-fit: contain;
+}
+
+.cridec-navbar {
+  min-height: 58px;
+  padding: 0;
+  background: var(--cridec-white) !important;
+}
+
+.navbar-nav {
+  gap: 2px;
+}
+
+.navbar .nav-link {
+  position: relative;
+  padding: 18px 13px 15px;
+  color: var(--cridec-text);
+  font-size: .84rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  transition: color .2s ease;
+}
+
+.navbar .nav-link::after {
+  content: '';
+  position: absolute;
+  right: 13px;
+  bottom: 8px;
+  left: 13px;
+  height: 3px;
+  border-radius: 4px;
+  background: var(--cridec-gold);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform .2s ease;
+}
+
+.navbar .nav-link:hover,
 .navbar .nav-link.active {
-  color: #1bb82d !important;
-  border-bottom: 2px solid #6d2062;
+  color: var(--cridec-green) !important;
+}
+
+.navbar .nav-link:hover::after,
+.navbar .nav-link.active::after {
+  transform: scaleX(1);
+}
+
+@media (max-width: 991px) {
+  .brand-inner {
+    min-height: 96px;
+  }
+
+  .brand-logo {
+    min-width: 70px;
+  }
+
+  .brand-logo img {
+    max-width: 70px;
+    max-height: 58px;
+  }
+
+  .cridec-navbar {
+    padding: 8px 0;
+  }
+
+  .navbar .nav-link {
+    padding: 10px 6px;
+  }
+
+  .navbar .nav-link::after {
+    display: none;
+  }
 }

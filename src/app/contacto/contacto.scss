@@ -1,116 +1,157 @@
-.contacto{
-    
+:host {
+  display: block;
+  min-height: 70vh;
+  padding: 65px 0;
+  background: var(--cridec-beige);
 }
 
-.mat-mdc-card-header{
+.contacto > .row:first-child h1 {
+  margin-bottom: 35px;
+  color: var(--cridec-green);
+  text-shadow: none;
+}
+
+.example-card {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  border: 1px solid var(--cridec-border);
+  border-top: 5px solid var(--cridec-gold);
+  border-radius: 14px;
+  background: var(--cridec-white);
+  box-shadow: 0 9px 28px rgba(36, 51, 43, .08);
+}
+
+.mat-mdc-card-header {
   align-self: center;
+  padding-top: 22px;
 }
 
-.example-card{
-    width: 100%;
-    max-width: 600px;
-    align-content: center;
-    background-color: white;
-    border: 4px solid #05a42d;
-    
+.mat-mdc-card-title {
+  color: var(--cridec-green);
+  font-family: 'Titulos', sans-serif;
 }
 
-h3{
-    text-align: center;
+.content {
+  margin: 15px;
 }
 
-
-.content{
-    margin: 15px;
+.contacto h3 {
+  color: var(--cridec-green);
 }
 
-.button-purple {
-  color: #f7f4ef;
-  background-color: #05a42d;
-  border: 1px solid #05a42d;
-  border-radius: 20px;
-  height: 40px;
+.contacto h5 {
+  margin-bottom: 7px;
+  color: var(--cridec-green);
 }
 
-.button-purple:hover{
-    background-color: #10f94a;
+.contacto a {
+  color: var(--cridec-green);
 }
 
+form {
+  padding: 10px 5px 20px;
+}
 
-/* Estilo base para todos los inputs */
-.input-base {
-  width: 95%;
-  padding: 10px;
-  margin: 5px;
-  border: 2px solid #05a42d;
-  border-radius: 6px;
-  background-color: white;
-  color: #333;
-  font-size: 14px;
+label {
+  display: inline-block;
+  margin: 12px 5px 4px;
+  color: var(--cridec-text);
+  font-size: .86rem;
+  font-weight: 700;
+}
+
+.input-base,
+textarea {
+  width: calc(100% - 10px);
+  margin: 0 5px;
+  padding: 11px 13px;
+  border: 1.5px solid #C8CEC9;
+  border-radius: 8px;
+  outline: none;
+  background: var(--cridec-white);
+  color: var(--cridec-text);
+  font-size: .88rem;
+  transition: border-color .2s ease, box-shadow .2s ease;
 }
 
 textarea {
-    width: 95%;
-    padding: 10px;
-    margin: 5px;
-    border: 2px solid #05a42d;
-    border-radius: 6px;
-    background-color: white;
-    color: #333;
-    font-size: 14px;
+  resize: vertical;
 }
 
-/* Cuando el campo es válido */
-.input-valid:focus {
-  border-color: #05a42d; /* azul */
-  outline: none;
+.input-base:focus,
+textarea:focus {
+  border-color: var(--cridec-green);
+  box-shadow: 0 0 0 3px rgba(22, 87, 53, .10);
 }
 
-/* Cuando el campo es inválido */
 .input-error {
-  border-color: #e63946; /* rojo */
-  background-color: white;
+  border-color: var(--cridec-red);
 }
 
 .input-error:focus {
-  border-color: #e63946;
-  outline: none;
+  border-color: var(--cridec-red);
+  box-shadow: 0 0 0 3px rgba(122, 46, 46, .10);
 }
 
-/* Mensaje de error */
 .error-message {
-  font-size: 13px;
-  color: #e63946;
-  margin-top: 4px;
+  margin: 4px 5px 0;
+  color: var(--cridec-red);
+  font-size: .75rem;
+}
+
+.button-purple {
+  display: block;
+  width: calc(100% - 10px);
+  margin: 22px 5px 0;
+  min-height: 44px;
+  border: 0;
+  border-bottom: 3px solid var(--cridec-gold);
+  border-radius: 24px;
+  background: var(--cridec-green);
+  color: var(--cridec-white);
+  font-weight: 700;
+  transition: .2s ease;
+}
+
+.button-purple:hover {
+  background: var(--cridec-green-light);
+}
+
+.social-row {
   display: flex;
+  gap: 10px;
+}
+
+.social-row a {
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--cridec-green);
+  color: var(--cridec-white);
+  text-decoration: none;
 }
 
-label{
-    margin: 5px;
+.social-row a:hover {
+  background: var(--cridec-gold);
+  color: var(--cridec-green);
 }
 
-/* Chrome, Safari, Edge, Opera */
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
 
-/* Firefox */
 input[type=number] {
   -moz-appearance: textfield;
 }
 
-a{
-  margin: auto;
-  padding: auto;
-}
-
-i{
-  padding: auto;
-  margin: auto;
-  height: 20px;
-  width: 20px;
+@media (max-width: 767px) {
+  :host {
+    padding: 48px 12px;
+  }
 }

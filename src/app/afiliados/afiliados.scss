@@ -1,4 +1,26 @@
+:host {
+  display: block;
+  min-height: 70vh;
+  padding: 90px 0;
+  background: var(--cridec-beige);
+}
+
 .container {
   text-align: center;
-  margin-top: 50px;
+}
+
+button[mat-raised-button] {
+  min-height: 52px;
+  padding: 10px 26px;
+  border: 0;
+  border-bottom: 4px solid var(--cridec-gold);
+  border-radius: 28px;
+  background: var(--cridec-green);
+  color: var(--cridec-white);
+  font-family: 'Parrafos', sans-serif;
+  font-weight: 700;
+}
+
+button[mat-raised-button]:hover {
+  background: var(--cridec-green-light);
 }
