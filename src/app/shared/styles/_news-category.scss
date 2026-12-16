@@ -17,7 +17,8 @@ $category-colors: (
   'announcements': #495563
 );
 
-@mixin category-colors {
+app-noticia-card,
+app-noticia-detalle {
 
   .news-category {
 
@@ -30,10 +31,6 @@ $category-colors: (
         background-color: $color;
       }
 
-    }
-
-    &.category-default {
-      background-color: var(--cridec-green, #165735);
     }
   }
 }

@@ -1,4 +1,8 @@
 @use '@angular/material' as mat;
+@use './app/shared/styles/news-category';
+@use './app/shared/styles/news-states';
+@use './app/shared/styles/news-section';
+
 
 $cridec-green: #165735;
 $cridec-green-light: #2E7D32;

@@ -1,52 +1,27 @@
 
-@mixin news-states {
+/* Estilos estructurales compartidos entre Home y Noticias */
 
-  .news-state {
+app-home,
+app-noticias {
+
+  .news-section {
+    background: var(--cridec-white);
+  }
+
+  .section-header {
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 14px;
-    min-height: 180px;
-    padding: 24px;
-    border: 1px solid var(--cridec-border);
-    border-radius: 14px;
-    background: var(--cridec-beige);
-    color: var(--cridec-green);
-    text-align: center;
-
-    p {
-      margin: 0;
-      color: var(--cridec-text);
-    }
-
-    > i {
-      font-size: 2rem;
-    }
   }
 
-  .news-spinner {
+  .section-header h1 {
+    margin: 0;
     color: var(--cridec-green);
   }
 
-  .news-state-error {
-    border-left: 4px solid var(--cridec-gold);
+  .section-line {
+    height: 3px;
+    background: var(--cridec-gold);
   }
 
-  .news-retry-button {
-    padding: 8px 18px;
-    border: 2px solid var(--cridec-green);
-    border-radius: 24px;
-    color: var(--cridec-green);
-    font-weight: 700;
-
-    &:hover {
-      background: var(--cridec-green);
-      color: var(--cridec-white);
-    }
-
-    i {
-      margin-right: 4px;
-    }
-  }
 }
