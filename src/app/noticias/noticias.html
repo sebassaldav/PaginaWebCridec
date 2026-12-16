@@ -1,76 +1,139 @@
-<div class="col-md-12">
-    <div class="row">
-        <div class="card" style="width: 18rem;">
-            <img src="..." class="card-img-top" alt="...">
-            <div class="card-body">
-                <h5 class="card-title">Noticia 1</h5>
-                <p class="card-text">Some quick example text to build on the card title and make up the bulk of the
-                    card's content.</p>
-                <a href="#" class="btn btn-success">Ver más</a>
-            </div>
-        </div>
-        <div class="card" style="width: 18rem;">
-            <img src="..." class="card-img-top" alt="...">
-            <div class="card-body">
-                <h5 class="card-title">Noticia 2</h5>
-                <p class="card-text">Some quick example text to build on the card title and make up the bulk of the
-                    card's content.</p>
-                <a href="#" class="btn btn-success">Ver más</a>
-            </div>
-        </div>
-        <div class="card" style="width: 18rem;">
-            <img src="..." class="card-img-top" alt="...">
-            <div class="card-body">
-                <h5 class="card-title">Noticia 3</h5>
-                <p class="card-text">Some quick example text to build on the card title and make up the bulk of the
-                    card's content.</p>
-                <a href="#" class="btn btn-success">Ver más</a>
-            </div>
-        </div>
-        <div class="card" style="width: 18rem;">
-            <img src="..." class="card-img-top" alt="...">
-            <div class="card-body">
-                <h5 class="card-title">Noticia 3</h5>
-                <p class="card-text">Some quick example text to build on the card title and make up the bulk of the
-                    card's content.</p>
-                <a href="#" class="btn btn-success">Ver más</a>
-            </div>
-        </div>
-        <div class="card" style="width: 18rem;">
-            <img src="..." class="card-img-top" alt="...">
-            <div class="card-body">
-                <h5 class="card-title">Noticia 3</h5>
-                <p class="card-text">Some quick example text to build on the card title and make up the bulk of the
-                    card's content.</p>
-                <a href="#" class="btn btn-success">Ver más</a>
-            </div>
-        </div>
-        <div class="card" style="width: 18rem;">
-            <img src="..." class="card-img-top" alt="...">
-            <div class="card-body">
-                <h5 class="card-title">Noticia 3</h5>
-                <p class="card-text">Some quick example text to build on the card title and make up the bulk of the
-                    card's content.</p>
-                <a href="#" class="btn btn-success">Ver más</a>
-            </div>
-        </div>
-        <div class="card" style="width: 18rem;">
-            <img src="..." class="card-img-top" alt="...">
-            <div class="card-body">
-                <h5 class="card-title">Noticia 3</h5>
-                <p class="card-text">Some quick example text to build on the card title and make up the bulk of the
-                    card's content.</p>
-                <a href="#" class="btn btn-success">Ver más</a>
-            </div>
-        </div>
-        <div class="card" style="width: 18rem;">
-            <img src="..." class="card-img-top" alt="...">
-            <div class="card-body">
-                <h5 class="card-title">Noticia 3</h5>
-                <p class="card-text">Some quick example text to build on the card title and make up the bulk of the
-                    card's content.</p>
-                <a href="#" class="btn btn-success">Ver más</a>
-            </div>
-        </div>
+
+<section class="news-section">
+
+  <div class="container">
+
+    <div class="section-header">
+
+      <span class="section-line"></span>
+
+      <h1>NOTICIAS</h1>
+
+      <span class="section-line"></span>
+
     </div>
-</div>
+
+    @if (noticiasState$ | async; as state) {
+
+      @switch (state.status) {
+
+        @case ('loading') {
+
+          <div
+            class="news-state"
+            role="status"
+            aria-live="polite"
+          >
+
+            <div
+              class="spinner-border news-spinner"
+              aria-hidden="true"
+            ></div>
+
+            <p>Cargando noticias...</p>
+
+          </div>
+
+        }
+
+        @case ('success') {
+
+          <div class="row g-4">
+
+            @for (noticia of state.data.items; track noticia.id) {
+
+              <div class="col-lg-4 col-md-6">
+
+                <app-noticia-card
+                  [noticia]="noticia"
+                  (leerNoticia)="abrirNoticia($event)"
+                />
+
+              </div>
+
+            }
+
+          </div>
+
+        }
+
+        @case ('empty') {
+
+          <div
+            class="news-state"
+            role="status"
+          >
+
+            <i
+              class="bi bi-newspaper"
+              aria-hidden="true"
+            ></i>
+
+            <p>
+              No hay noticias publicadas
+              en este momento.
+            </p>
+
+          </div>
+
+        }
+
+        @case ('error') {
+
+          <div
+            class="news-state news-state-error"
+            role="alert"
+          >
+
+            <i
+              class="bi bi-exclamation-circle"
+              aria-hidden="true"
+            ></i>
+
+            <p>{{ state.message }}</p>
+
+            <button
+              type="button"
+              class="btn news-retry-button"
+              (click)="retryNews()"
+            >
+
+              <i
+                class="bi bi-arrow-clockwise"
+                aria-hidden="true"
+              ></i>
+
+              Reintentar
+
+            </button>
+
+          </div>
+
+        }
+
+      }
+
+      @if (totalNoticias() > 0) {
+
+        <div class="news-pagination">
+
+          <mat-paginator
+            [length]="totalNoticias()"
+            [pageIndex]="pageIndex()"
+            [pageSize]="pageSize()"
+            [pageSizeOptions]="pageSizeOptions"
+            [showFirstLastButtons]="true"
+            [disabled]="state.status === 'loading'"
+            (page)="onPageChange($event)"
+            aria-label="Paginación de noticias"
+          />
+
+        </div>
+
+      }
+
+    }
+
+  </div>
+
+</section>

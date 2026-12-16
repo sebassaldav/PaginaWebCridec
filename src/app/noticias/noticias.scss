@@ -1,72 +1,67 @@
+
+@use '../shared/styles/news-section' as news;
+
 :host {
   display: block;
-  min-height: 70vh;
-  padding: 72px 0;
-  background: var(--cridec-beige);
 }
 
-.col-md-12 > .row {
-  width: min(1140px, calc(100% - 32px));
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 26px;
-}
-
-.card {
-  width: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  overflow: hidden;
-  border: 1px solid var(--cridec-border);
-  border-radius: 14px;
+.news-section {
+  padding: 60px 0;
   background: var(--cridec-white);
-  box-shadow: 0 7px 24px rgba(36, 51, 43, .07);
-  transition: transform .25s ease, box-shadow .25s ease;
 }
 
-.card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 14px 30px rgba(36, 51, 43, .12);
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 40px;
+  text-align: center;
 }
 
-.card-img-top {
-  height: 220px;
-  object-fit: cover;
-  background: var(--cridec-green);
-}
-
-.card-body {
-  padding: 24px;
-}
-
-.card-title {
+.section-header h1 {
+  margin: 0;
   color: var(--cridec-green);
+  font-weight: 700;
 }
 
-.btn-success {
-  border-color: var(--cridec-green);
-  background: var(--cridec-green);
-}
-
-.btn-success:hover {
-  border-color: var(--cridec-gold);
+.section-line {
+  width: 60px;
+  height: 3px;
   background: var(--cridec-gold);
-  color: var(--cridec-green);
 }
 
-@media (max-width: 991px) {
-  .col-md-12 > .row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.news-pagination {
+  display: flex;
+  justify-content: center;
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--cridec-border);
 }
 
-@media (max-width: 576px) {
-  :host {
-    padding: 50px 0;
+mat-paginator {
+  width: 100%;
+  background: transparent;
+}
+
+@include news.news-states;
+
+@media (max-width: 767px) {
+
+  .news-section {
+    padding: 40px 0;
   }
 
-  .col-md-12 > .row {
-    grid-template-columns: 1fr;
+  .section-header {
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .section-line {
+    width: 30px;
+  }
+
+  .news-pagination {
+    margin-top: 24px;
   }
 }
