@@ -320,4 +320,81 @@ describe('NoticiaCard', () => {
       summary?.querySelector('strong')
     ).toBeNull();
   });
+
+
+it.each([
+  ['Gobierno Propio', 'category-government'],
+  ['Institucional', 'category-institutional'],
+  ['Salud', 'category-health'],
+  ['Territorio', 'category-territory'],
+  ['Actualidad', 'category-current'],
+  ['Cultura', 'category-culture'],
+  ['Educación', 'category-education'],
+  ['Medio Ambiente', 'category-environment'],
+  ['Derechos Humanos', 'category-human-rights'],
+  ['Comunidad', 'category-community'],
+  ['Mujer y Familia', 'category-women-family'],
+  ['Juventud', 'category-youth'],
+  ['Economía Propia', 'category-economy'],
+  ['Deporte y Recreación', 'category-sports'],
+  ['Convocatorias', 'category-announcements'],
+  ['Nueva categoría', 'category-default']
+])(
+  'should apply the correct class for %s',
+  (categoria, expectedClass) => {
+
+    fixture.componentRef.setInput('noticia', {
+      ...MOCK_NEWS,
+      categoria
+    });
+
+    fixture.detectChanges();
+
+    const categoryElement =
+      fixture.nativeElement.querySelector(
+        '.news-category'
+      ) as HTMLElement;
+
+    expect(categoryElement).not.toBeNull();
+
+    expect(
+      categoryElement.classList.contains(expectedClass)
+    ).toBe(true);
+
+    expect(
+      categoryElement.textContent?.trim()
+    ).toBe(categoria);
+  }
+);
+
+it('should replace the category class when the news changes', () => {
+
+  fixture.componentRef.setInput('noticia', {
+    ...MOCK_NEWS,
+    categoria: 'Cultura'
+  });
+
+  fixture.detectChanges();
+
+  fixture.componentRef.setInput('noticia', {
+    ...MOCK_NEWS,
+    categoria: 'Salud'
+  });
+
+  fixture.detectChanges();
+
+  const categoryElement =
+    fixture.nativeElement.querySelector(
+      '.news-category'
+    ) as HTMLElement;
+
+  expect(
+    categoryElement.classList.contains('category-health')
+  ).toBe(true);
+
+  expect(
+    categoryElement.classList.contains('category-culture')
+  ).toBe(false);
+});
+
 });

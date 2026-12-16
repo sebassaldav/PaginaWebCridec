@@ -14,6 +14,8 @@ import type { MediaAsset } from '../../../shared/models/media-asset.model';
 
 import { getContentfulImageUrl } from '../../../shared/utils/contentful-image.util';
 
+import { getNewsCategoryClass } from '../../../shared/utils/news-category.util';
+
 @Component({
   selector: 'app-noticia-detalle',
 
@@ -26,6 +28,8 @@ import { getContentfulImageUrl } from '../../../shared/utils/contentful-image.ut
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NoticiaDetalle {
+  readonly getCategoryClass = getNewsCategoryClass;
+  
   private readonly noticiasService = inject(NoticiasService);
 
   private readonly data = inject<NoticiaDialogData>(MAT_DIALOG_DATA);

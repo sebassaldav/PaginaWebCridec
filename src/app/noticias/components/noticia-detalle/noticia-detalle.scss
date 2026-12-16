@@ -1,5 +1,5 @@
-
 @use '../../../shared/styles/news-section' as news;
+@use '../../../shared/styles/news-category' as category;
 
 :host {
   display: block;
@@ -211,3 +211,5 @@ mat-dialog-actions {
     transition: none;
   }
 }
+
+@include category.category-colors;

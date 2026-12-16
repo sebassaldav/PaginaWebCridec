@@ -1,3 +1,4 @@
+@use '../../../shared/styles/news-category' as category;
 
 :host {
   display: block;
@@ -66,21 +67,11 @@
   max-width: calc(100% - 28px);
   padding: 6px 11px;
   border-radius: 20px;
-  background: var(--cridec-green);
-  color: var(--cridec-white);
   font-size: .68rem;
   font-weight: 700;
   letter-spacing: .4px;
   text-transform: uppercase;
   overflow-wrap: anywhere;
-}
-
-.category-territory {
-  background: var(--cridec-green-light);
-}
-
-.category-culture {
-  background: var(--cridec-red);
 }
 
 .news-body {
@@ -142,3 +133,5 @@
     transform: none;
   }
 }
+
+@include category.category-colors;
