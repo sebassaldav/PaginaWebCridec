@@ -649,3 +649,31 @@ margin: 0 0 12px;
     }
   }
 }
+
+/* ========================================
+   MISIÓN Y VISIÓN - TIPOGRAFÍA
+   ======================================== */
+
+#accordion-mision-vision {
+  .accordion-button {
+    font-size: 1.25rem;
+  }
+
+  .accordion-body {
+    font-size: 1.125rem;
+    line-height: 1.9;
+  }
+}
+
+@media (max-width: 575px) {
+  #accordion-mision-vision {
+    .accordion-button {
+      font-size: 1.125rem;
+    }
+
+    .accordion-body {
+      font-size: 1rem;
+      line-height: 1.85;
+    }
+  }
+}
