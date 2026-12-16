@@ -84,3 +84,54 @@ p {
   width: 50px;
   margin: auto;
 }
+
+
+.cms-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+
+  min-height: 140px;
+  padding: 24px;
+
+  text-align: center;
+
+  background: var(--cridec-white);
+  border: 1px solid var(--cridec-border);
+  border-radius: 10px;
+
+  color: var(--cridec-green);
+}
+
+.cms-state p {
+  text-align: center;
+}
+
+.cms-state > .bi {
+  font-size: 1.75rem;
+}
+
+.cms-spinner {
+  color: var(--cridec-green);
+}
+
+.cms-state-error {
+  border-left: 4px solid var(--cridec-gold);
+}
+
+.cms-retry-button {
+  color: var(--cridec-green);
+  border: 1px solid var(--cridec-green);
+  background: transparent;
+
+  &:hover {
+    color: var(--cridec-white);
+    background: var(--cridec-green);
+  }
+}
+
+.accordion-button:not(.collapsed)::after {
+  filter: brightness(0) invert(1);
+}

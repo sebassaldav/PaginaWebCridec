@@ -35,52 +35,119 @@
                     extrema y asimilación cultural.
                 </p>
             </div>
+
             <div class="row">
-                <h2 style="margin-top: 20px;">MISIÓN Y VISIÓN</h2>
-                <div class="accordion" id="accordionExample">
-                    <div class="accordion-item">
-                        <h2 class="accordion-header" id="headingOne">
-                            <button class="accordion-button" type="button" data-bs-toggle="collapse"
-                                data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                                Misión
-                            </button>
-                        </h2>
-                        <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne"
-                            data-bs-parent="#accordionExample">
-                            <div class="accordion-body">
-                                El Consejo Regional Indígena de Caldas – CRIDEC- es una organización que orienta y
-                                acompaña
-                                el desarrollo y aplicación de mandatos políticas y acciones en los territorios indígenas
-                                de
-                                su jurisdicción, basados en los principios organizativos de la Unidad, el Territorio, la
-                                Cultura, la Autonomía y la Espiritualidad, buscando el fortalecimiento organizativo y
-                                comunitario en todas las dimensiones de los Planes de vida, la ley de origen, el Derecho
-                                Mayor y el Derecho Propio.
-                            </div>
-                        </div>
+
+                <h2 style="margin-top: 20px;">
+                    MISIÓN Y VISIÓN
+                </h2>
+
+                @if (misionVisionState$ | async; as state) {
+
+                @switch (state.status) {
+
+                @case ('loading') {
+
+                <div class="cms-state" role="status">
+
+                    <div class="spinner-border cms-spinner" aria-hidden="true">
                     </div>
-                    <div class="accordion-item">
-                        <h2 class="accordion-header" id="headingTwo">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                                Visión
-                            </button>
-                        </h2>
-                        <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo"
-                            data-bs-parent="#accordionExample">
-                            <div class="accordion-body">
-                                En el 2030 el Consejo Regional Indígena de Caldas – CRIDEC- mantendrá y potenciará la
-                                capacidad de incidencia en la formulación e implementación de políticas y acciones de
-                                reivindicación de derechos colectivos a nivel departamental, nacional e internacional;
-                                contribuirá en la defensa territorial, el fortalecimiento político – organizativo, los
-                                usos
-                                y costumbres para defender la vida, la dignidad y el buen vivir de los Cabildos del
-                                departamento.
-                            </div>
-                        </div>
-                    </div>
+
+                    <p class="mb-0">
+                        Cargando información institucional...
+                    </p>
+
                 </div>
+                }
+
+                @case ('success') {
+
+                <div class="accordion" id="accordion-mision-vision">
+
+                    @for (item of state.data; track item.id) {
+
+                    @let firstId = state.data[0].id;
+
+                    @let expanded =
+                    isExpanded(item.id, firstId);
+
+                    <div class="accordion-item">
+
+                        <h3 class="accordion-header">
+
+                            <button class="accordion-button" type="button" [id]="'mv-heading-' + item.id"
+                                [class.collapsed]="!expanded" [attr.aria-expanded]="expanded" [attr.aria-controls]="
+                                        'mv-panel-' + item.id
+                                    " (click)="togglePanel(
+                                        item.id,
+                                        firstId
+                                    )">
+
+                                {{ item.tipo }}
+
+                            </button>
+
+                        </h3>
+
+                        <div class="accordion-collapse collapse" [id]="'mv-panel-' + item.id" [class.show]="expanded"
+                            [attr.aria-labelledby]="
+                                    'mv-heading-' + item.id
+                                " role="region">
+
+                            <div class="accordion-body cms-text">
+                                {{ item.contenido }}
+                            </div>
+
+                        </div>
+
+                    </div>
+                    }
+
+                </div>
+                }
+
+                @case ('empty') {
+
+                <div class="cms-state" role="status">
+
+                    <i class="bi bi-info-circle" aria-hidden="true">
+                    </i>
+
+                    <p class="mb-0">
+                        No hay información institucional
+                        disponible en este momento.
+                    </p>
+
+                </div>
+                }
+
+                @case ('error') {
+
+                <div class="cms-state cms-state-error" role="alert">
+
+                    <i class="bi bi-exclamation-circle" aria-hidden="true">
+                    </i>
+
+                    <p class="mb-0">
+                        {{ state.message }}
+                    </p>
+
+                    <button type="button" class="btn cms-retry-button" (click)="retry()">
+
+                        <i class="bi bi-arrow-clockwise" aria-hidden="true">
+                        </i>
+
+                        Reintentar
+
+                    </button>
+
+                </div>
+                }
+                }
+                }
+
             </div>
+
             <div class="row">
                 <h2 style="margin-top: 20px;">PRINCIPIOS</h2>
                 <div class="col-md-1"></div>
