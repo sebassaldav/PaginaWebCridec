@@ -1,3 +1,4 @@
+
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 
@@ -55,4 +56,5 @@ describe('ContentfulService', () => {
       firstValueFrom(service.getEntries({}))
     ).rejects.toThrow('spaceId, accessToken');
   });
+
 });

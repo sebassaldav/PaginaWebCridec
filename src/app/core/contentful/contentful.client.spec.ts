@@ -1,26 +1,37 @@
+
 import { TestBed } from '@angular/core/testing';
 
-import { firstValueFrom, lastValueFrom, toArray } from 'rxjs';
+import {
+  firstValueFrom,
+  lastValueFrom,
+  toArray
+} from 'rxjs';
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi
+} from 'vitest';
 
 import type { EntryFieldTypes } from 'contentful';
 
 import { CONTENTFUL_CONFIG } from './contentful.config';
+
+import {
+  CONTENTFUL_CLIENT_FACTORY
+} from './contentful-client.factory';
+
 import { ContentfulService } from './contentful.service';
-import { toRequestState } from '../../shared/operators/request-state.operator';
 
-import { getContentfulErrorMessage } from './contentful.errors';
+import {
+  toRequestState
+} from '../../shared/operators/request-state.operator';
 
-const mocks = vi.hoisted(() => ({
-  createClient: vi.fn(),
-  getEntries: vi.fn(),
-  getEntry: vi.fn()
-}));
-
-vi.mock('contentful', () => ({
-  createClient: mocks.createClient
-}));
+import {
+  getContentfulErrorMessage
+} from './contentful.errors';
 
 type TestContentSkeleton = {
   contentTypeId: 'testContent';
@@ -34,6 +45,12 @@ type TestContentSkeleton = {
 describe('ContentfulService - SDK client', () => {
 
   let service: ContentfulService;
+
+  const mocks = {
+    createClient: vi.fn(),
+    getEntries: vi.fn(),
+    getEntry: vi.fn()
+  };
 
   const config = {
     spaceId: 'test-space',
@@ -64,7 +81,9 @@ describe('ContentfulService - SDK client', () => {
 
   beforeEach(() => {
 
-    vi.resetAllMocks();
+    mocks.createClient.mockReset();
+    mocks.getEntries.mockReset();
+    mocks.getEntry.mockReset();
 
     mocks.createClient.mockReturnValue({
       getEntries: mocks.getEntries,
@@ -77,12 +96,25 @@ describe('ContentfulService - SDK client', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        {
-          provide: CONTENTFUL_CONFIG,
-          useValue: config
-        }
+        ContentfulService
       ]
     });
+
+    TestBed.overrideProvider(CONTENTFUL_CONFIG, {
+      useValue: config
+    });
+
+    TestBed.overrideProvider(CONTENTFUL_CLIENT_FACTORY, {
+      useValue: mocks.createClient
+    });
+
+    expect(
+      TestBed.inject(CONTENTFUL_CONFIG)
+    ).toBe(config);
+
+    expect(
+      TestBed.inject(CONTENTFUL_CLIENT_FACTORY)
+    ).toBe(mocks.createClient);
 
     service = TestBed.inject(ContentfulService);
   });
@@ -306,89 +338,88 @@ describe('ContentfulService - SDK client', () => {
     ).rejects.toBe(error);
   });
 
+  it('should emit loading and success for a successful request', async () => {
 
-it('should emit loading and success for a successful request', async () => {
+    const states = await lastValueFrom(
+      service.getEntries<TestContentSkeleton>({
+        content_type: 'testContent'
+      }).pipe(
+        toRequestState({
+          isEmpty: response => response.items.length === 0,
+          errorMessage: getContentfulErrorMessage
+        }),
+        toArray()
+      )
+    );
 
-  const states = await lastValueFrom(
-    service.getEntries<TestContentSkeleton>({
-      content_type: 'testContent'
-    }).pipe(
-      toRequestState({
-        isEmpty: response => response.items.length === 0,
-        errorMessage: getContentfulErrorMessage
-      }),
-      toArray()
-    )
-  );
-
-  expect(states).toEqual([
-    {
-      status: 'loading'
-    },
-    {
-      status: 'success',
-      data: mockCollection
-    }
-  ]);
-});
-
-it('should emit loading and empty for an empty collection', async () => {
-
-  mocks.getEntries.mockResolvedValue({
-    ...mockCollection,
-    total: 0,
-    items: []
+    expect(states).toEqual([
+      {
+        status: 'loading'
+      },
+      {
+        status: 'success',
+        data: mockCollection
+      }
+    ]);
   });
 
-  const states = await lastValueFrom(
-    service.getEntries<TestContentSkeleton>({
-      content_type: 'testContent'
-    }).pipe(
-      toRequestState({
-        isEmpty: response => response.items.length === 0,
-        errorMessage: getContentfulErrorMessage
-      }),
-      toArray()
-    )
-  );
+  it('should emit loading and empty for an empty collection', async () => {
 
-  expect(states).toEqual([
-    {
-      status: 'loading'
-    },
-    {
-      status: 'empty'
-    }
-  ]);
-});
+    mocks.getEntries.mockResolvedValue({
+      ...mockCollection,
+      total: 0,
+      items: []
+    });
 
-it('should emit loading and a controlled error for a failed request', async () => {
+    const states = await lastValueFrom(
+      service.getEntries<TestContentSkeleton>({
+        content_type: 'testContent'
+      }).pipe(
+        toRequestState({
+          isEmpty: response => response.items.length === 0,
+          errorMessage: getContentfulErrorMessage
+        }),
+        toArray()
+      )
+    );
 
-  mocks.getEntries.mockRejectedValue({
-    status: 503
+    expect(states).toEqual([
+      {
+        status: 'loading'
+      },
+      {
+        status: 'empty'
+      }
+    ]);
   });
 
-  const states = await lastValueFrom(
-    service.getEntries<TestContentSkeleton>({
-      content_type: 'testContent'
-    }).pipe(
-      toRequestState({
-        isEmpty: response => response.items.length === 0,
-        errorMessage: getContentfulErrorMessage
-      }),
-      toArray()
-    )
-  );
+  it('should emit loading and a controlled error for a failed request', async () => {
 
-  expect(states).toEqual([
-    {
-      status: 'loading'
-    },
-    {
-      status: 'error',
-      message: 'El servicio de contenidos presenta problemas temporales.'
-    }
-  ]);
-});
+    mocks.getEntries.mockRejectedValue({
+      status: 503
+    });
+
+    const states = await lastValueFrom(
+      service.getEntries<TestContentSkeleton>({
+        content_type: 'testContent'
+      }).pipe(
+        toRequestState({
+          isEmpty: response => response.items.length === 0,
+          errorMessage: getContentfulErrorMessage
+        }),
+        toArray()
+      )
+    );
+
+    expect(states).toEqual([
+      {
+        status: 'loading'
+      },
+      {
+        status: 'error',
+        message: 'El servicio de contenidos presenta problemas temporales.'
+      }
+    ]);
+  });
 
 });

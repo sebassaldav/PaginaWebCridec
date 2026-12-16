@@ -1,9 +1,8 @@
 
 import { inject, Injectable } from '@angular/core';
 
-import {
+import type {
   ContentfulClientApi,
-  createClient,
   EntriesQueries,
   Entry,
   EntryCollection,
@@ -13,7 +12,14 @@ import {
 import { defer, Observable } from 'rxjs';
 
 import { CONTENTFUL_CONFIG } from './contentful.config';
-import { ContentfulConfigurationError } from './contentful.errors';
+
+import {
+  CONTENTFUL_CLIENT_FACTORY
+} from './contentful-client.factory';
+
+import {
+  ContentfulConfigurationError
+} from './contentful.errors';
 
 @Injectable({
   providedIn: 'root'
@@ -22,11 +28,16 @@ export class ContentfulService {
 
   private readonly config = inject(CONTENTFUL_CONFIG);
 
+  private readonly clientFactory = inject(
+    CONTENTFUL_CLIENT_FACTORY
+  );
+
   private client?: ContentfulClientApi<undefined>;
 
   getEntries<T extends EntrySkeletonType>(
     query: EntriesQueries<T, undefined>
   ): Observable<EntryCollection<T, undefined>> {
+
     return defer(() =>
       this.getClient().getEntries<T>(query)
     );
@@ -35,19 +46,21 @@ export class ContentfulService {
   getEntry<T extends EntrySkeletonType>(
     entryId: string
   ): Observable<Entry<T, undefined>> {
+
     return defer(() =>
       this.getClient().getEntry<T>(entryId)
     );
   }
 
   private getClient(): ContentfulClientApi<undefined> {
+
     if (this.client) {
       return this.client;
     }
 
     this.validateConfiguration();
 
-    this.client = createClient({
+    this.client = this.clientFactory({
       space: this.config.spaceId,
       accessToken: this.config.accessToken,
       environment: this.config.environmentId
@@ -57,6 +70,7 @@ export class ContentfulService {
   }
 
   private validateConfiguration(): void {
+
     const missingFields: string[] = [];
 
     if (!this.config.spaceId.trim()) {
@@ -72,6 +86,7 @@ export class ContentfulService {
     }
 
     if (missingFields.length > 0) {
+
       throw new ContentfulConfigurationError(
         `Configuración de Contentful incompleta: ${missingFields.join(', ')}`
       );
