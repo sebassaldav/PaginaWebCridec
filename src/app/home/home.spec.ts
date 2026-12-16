@@ -1,310 +1,959 @@
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
 
-import { provideRouter, Router } from '@angular/router';
+import {
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi
+} from 'vitest';
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-import { BehaviorSubject, of } from 'rxjs';
-
-import type { RequestState } from '../shared/models/request-state.model';
-
-import type { NoticiaResumen } from '../noticias/models/noticia.model';
-
-import { NoticiasService } from '../noticias/services/noticias.service';
+import { BehaviorSubject } from 'rxjs';
 
 import { Home } from './home';
 
-import { signal } from '@angular/core';
+import {
+  NoticiasService
+} from '../noticias/services/noticias.service';
 
-import { NoticiaDialogService } from '../noticias/services/noticia-dialog.service';
+import {
+  NoticiaDialogService
+} from '../noticias/services/noticia-dialog.service';
 
-const MOCK_NEWS: readonly NoticiaResumen[] = [
-  {
-    id: 'noticia-004',
-    titular: 'Noticia 4',
-    categoria: 'Gobierno Propio',
-    resumen: 'Resumen de la noticia 4.',
-    fechaPublicacion: '2026-12-16T11:00:00-05:00',
-    imagenPrincipal: null,
-  },
-  {
-    id: 'noticia-003',
-    titular: 'Noticia 3',
-    categoria: 'Salud',
-    resumen: 'Resumen de la noticia 3.',
-    fechaPublicacion: '2026-12-16T10:00:00-05:00',
-    imagenPrincipal: null,
-  },
-  {
-    id: 'noticia-002',
-    titular: 'Noticia 2',
-    categoria: 'Territorio',
-    resumen: 'Resumen de la noticia 2.',
-    fechaPublicacion: '2026-12-16T10:00:00-05:00',
-    imagenPrincipal: null,
-  },
-];
+import {
+  NoticiaResumen
+} from '../noticias/models/noticia.model';
+
+import {
+  RequestState
+} from '../shared/models/request-state.model';
+
+import {
+  PresentacionHomeService
+} from './services/presentacion-home.service';
+
+import {
+  PresentacionHome
+} from './models/presentacion-home.model';
 
 describe('Home', () => {
-  let fixture: ComponentFixture<Home>;
 
   let component: Home;
+  let fixture: ComponentFixture<Home>;
 
-  let router: Router;
+  /* ========================================
+     DATOS DE PRUEBA - NOTICIAS
+     ======================================== */
 
-  let state$: BehaviorSubject<RequestState<readonly NoticiaResumen[]>>;
+  const noticias: readonly NoticiaResumen[] = [
+    {
+      id: 'noticia-1',
 
-  const noticiasMock = {
-    getLatestNews: vi.fn(),
+      titular: 'Primera noticia',
+
+      resumen: 'Resumen de la primera noticia.',
+
+      categoria: 'Institucional',
+
+      fechaPublicacion: '2026-12-16T12:00:00Z',
+
+      imagenPrincipal: null
+    },
+    {
+      id: 'noticia-2',
+
+      titular: 'Segunda noticia',
+
+      resumen: 'Resumen de la segunda noticia.',
+
+      categoria: 'Cultura',
+
+      fechaPublicacion: '2026-12-15T12:00:00Z',
+
+      imagenPrincipal: null
+    },
+    {
+      id: 'noticia-3',
+
+      titular: 'Tercera noticia',
+
+      resumen: 'Resumen de la tercera noticia.',
+
+      categoria: 'Territorio',
+
+      fechaPublicacion: '2026-12-14T12:00:00Z',
+
+      imagenPrincipal: null
+    }
+  ];
+
+  /* ========================================
+     DATOS DE PRUEBA - PRESENTACIÓN
+     ======================================== */
+
+  const presentacion: PresentacionHome = {
+    id: 'presentacion-1',
+
+    titulo: 'Presentación institucional',
+
+    contenido: 'Primer párrafo.\n\nSegundo párrafo.',
+
+    cantidadCabildos: 16,
+
+    cantidadMunicipios: 10,
+
+    poblacionIndigena: '72 mil+',
+
+    bannerIzquierdo: {
+      id: 'banner-izquierdo',
+
+      url:
+        'https://images.ctfassets.net/space/izquierdo.png',
+
+      titulo: 'Banner izquierdo',
+
+      descripcion: 'Imagen institucional izquierda',
+
+      contentType: 'image/png',
+
+      ancho: 600,
+
+      alto: 1800
+    },
+
+    bannerDerecho: {
+      id: 'banner-derecho',
+
+      url:
+        'https://images.ctfassets.net/space/derecho.png',
+
+      titulo: 'Banner derecho',
+
+      descripcion: 'Imagen institucional derecha',
+
+      contentType: 'image/png',
+
+      ancho: 600,
+
+      alto: 1800
+    }
   };
 
-  function root(): HTMLElement {
-    return fixture.nativeElement as HTMLElement;
+  /* ========================================
+     ESTADOS Y MOCKS
+     ======================================== */
+
+  let noticiasState$: BehaviorSubject<
+    RequestState<readonly NoticiaResumen[]>
+  >;
+
+  let presentacionState$: BehaviorSubject<
+    RequestState<PresentacionHome | null>
+  >;
+
+  const getLatestNewsMock = vi.fn();
+
+  const getPresentacionMock = vi.fn();
+
+  const openDialogMock = vi.fn();
+
+  const clearDialogErrorMock = vi.fn();
+
+  const isOpeningDialog = signal(false);
+
+  const dialogError = signal<string | null>(null);
+
+  /* ========================================
+     FUNCIONES AUXILIARES
+     ======================================== */
+
+  function query<T extends HTMLElement = HTMLElement>(
+    selector: string
+  ): T | null {
+
+    return (
+      fixture.nativeElement as HTMLElement
+    ).querySelector<T>(selector);
   }
 
-  function newsSection(): HTMLElement {
-    return root().querySelector('.news-section')!;
+  function queryAll<T extends HTMLElement = HTMLElement>(
+    selector: string
+  ): T[] {
+
+    return Array.from(
+      (
+        fixture.nativeElement as HTMLElement
+      ).querySelectorAll<T>(selector)
+    );
   }
 
-  function setState(state: RequestState<readonly NoticiaResumen[]>): void {
-    state$.next(state);
-
-    fixture.detectChanges();
-  }
+  /* ========================================
+     CONFIGURACIÓN
+     ======================================== */
 
   beforeEach(async () => {
-    vi.resetAllMocks();
-    noticiaDialogMock.open.mockResolvedValue(undefined);
 
-    noticiaDialogMock.isOpening.set(false);
+    getLatestNewsMock.mockReset();
 
-    noticiaDialogMock.error.set(null);
+    getPresentacionMock.mockReset();
 
-    noticiaDialogMock.clearError.mockImplementation(() => {
-      noticiaDialogMock.error.set(null);
-    });
+    openDialogMock.mockReset();
 
-    state$ = new BehaviorSubject<RequestState<readonly NoticiaResumen[]>>({
+    clearDialogErrorMock.mockReset();
+
+    isOpeningDialog.set(false);
+
+    dialogError.set(null);
+
+    noticiasState$ = new BehaviorSubject<
+      RequestState<readonly NoticiaResumen[]>
+    >({
       status: 'success',
-      data: MOCK_NEWS,
+
+      data: noticias
     });
 
-    noticiasMock.getLatestNews.mockReturnValue(state$.asObservable());
+    presentacionState$ = new BehaviorSubject<
+      RequestState<PresentacionHome | null>
+    >({
+      status: 'success',
 
-    await TestBed.configureTestingModule({
-      imports: [Home],
-      providers: [
-        provideRouter([]),
-        {
-          provide: NoticiasService,
-          useValue: noticiasMock,
-        },
-        {
-          provide: NoticiaDialogService,
-          useValue: noticiaDialogMock,
-        },
+      data: presentacion
+    });
+
+    getLatestNewsMock.mockReturnValue(
+      noticiasState$.asObservable()
+    );
+
+    getPresentacionMock.mockReturnValue(
+      presentacionState$.asObservable()
+    );
+
+    openDialogMock.mockResolvedValue(undefined);
+
+    clearDialogErrorMock.mockImplementation(() => {
+
+      dialogError.set(null);
+    });
+
+    TestBed.configureTestingModule({
+      imports: [
+        Home
       ],
-    }).compileComponents();
 
-    router = TestBed.inject(Router);
+      providers: [
+        provideRouter([])
+      ]
+    });
+
+    TestBed.overrideProvider(
+      NoticiasService,
+      {
+        useValue: {
+          getLatestNews: getLatestNewsMock
+        }
+      }
+    );
+
+    TestBed.overrideProvider(
+      PresentacionHomeService,
+      {
+        useValue: {
+          getPresentacion: getPresentacionMock
+        }
+      }
+    );
+
+    TestBed.overrideProvider(
+      NoticiaDialogService,
+      {
+        useValue: {
+          open: openDialogMock,
+
+          clearError: clearDialogErrorMock,
+
+          isOpening: isOpeningDialog.asReadonly(),
+
+          error: dialogError.asReadonly()
+        }
+      }
+    );
+
+    await TestBed.compileComponents();
 
     fixture = TestBed.createComponent(Home);
 
     component = fixture.componentInstance;
 
     fixture.detectChanges();
+
+    await fixture.whenStable();
   });
 
+  /* ========================================
+     PRUEBAS EXISTENTES - NOTICIAS Y HOME
+     ======================================== */
+
   it('should create the component', () => {
+
     expect(component).toBeTruthy();
   });
 
   it('should request the latest news only once', () => {
-    fixture.detectChanges();
 
-    fixture.detectChanges();
-
-    expect(noticiasMock.getLatestNews).toHaveBeenCalledTimes(1);
+    expect(getLatestNewsMock)
+      .toHaveBeenCalledTimes(1);
   });
 
   it('should render three news cards', () => {
-    expect(newsSection().querySelectorAll('app-noticia-card').length).toBe(3);
+
+    const cards = queryAll(
+      '.news-section app-noticia-card'
+    );
+
+    expect(cards).toHaveLength(3);
   });
 
   it('should preserve the news order', () => {
-    const titles = Array.from(newsSection().querySelectorAll('app-noticia-card h3')).map(
-      (element) => element.textContent?.trim(),
+
+    const cards = queryAll(
+      '.news-section app-noticia-card'
     );
 
-    expect(titles).toEqual(['Noticia 4', 'Noticia 3', 'Noticia 2']);
+    expect(cards).toHaveLength(3);
+
+    expect(cards[0].textContent)
+      .toContain(noticias[0].titular);
+
+    expect(cards[1].textContent)
+      .toContain(noticias[1].titular);
+
+    expect(cards[2].textContent)
+      .toContain(noticias[2].titular);
   });
 
   it('should display the loading state', () => {
-    setState({
-      status: 'loading',
+
+    noticiasState$.next({
+      status: 'loading'
     });
-
-    expect(newsSection().textContent).toContain('Cargando noticias');
-
-    expect(newsSection().querySelector('.spinner-border')).not.toBeNull();
-
-    expect(newsSection().querySelectorAll('app-noticia-card').length).toBe(0);
-  });
-
-  it('should display the empty state', () => {
-    setState({
-      status: 'empty',
-    });
-
-    expect(newsSection().textContent).toContain('No hay noticias publicadas');
-
-    expect(newsSection().querySelectorAll('app-noticia-card').length).toBe(0);
-  });
-
-  it('should display the error state', () => {
-    setState({
-      status: 'error',
-      message: 'Error al consultar las noticias.',
-    });
-
-    expect(newsSection().querySelector('[role="alert"]')?.textContent).toContain(
-      'Error al consultar las noticias.',
-    );
-  });
-
-  it('should retry the news request', () => {
-    setState({
-      status: 'error',
-      message: 'Error temporal.',
-    });
-
-    noticiasMock.getLatestNews.mockReturnValue(
-      of({
-        status: 'success',
-        data: MOCK_NEWS,
-      }),
-    );
-
-    newsSection().querySelector<HTMLButtonElement>('.news-retry-button')!.click();
 
     fixture.detectChanges();
 
-    expect(noticiasMock.getLatestNews).toHaveBeenCalledTimes(2);
+    const state = query(
+      '.news-section .news-state'
+    );
 
-    expect(newsSection().querySelectorAll('app-noticia-card').length).toBe(3);
+    expect(state).not.toBeNull();
+
+    expect(
+      state?.querySelector('.spinner-border')
+    ).not.toBeNull();
+
+    expect(
+      queryAll('.news-section app-noticia-card')
+    ).toHaveLength(0);
+  });
+
+  it('should display the empty state', () => {
+
+    noticiasState$.next({
+      status: 'empty'
+    });
+
+    fixture.detectChanges();
+
+    const state = query(
+      '.news-section .news-state'
+    );
+
+    expect(state).not.toBeNull();
+
+    expect(
+      state?.querySelector('.bi-newspaper')
+    ).not.toBeNull();
+
+    expect(
+      queryAll('.news-section app-noticia-card')
+    ).toHaveLength(0);
+  });
+
+  it('should display the error state', () => {
+
+    noticiasState$.next({
+      status: 'error',
+
+      message: 'No fue posible cargar las noticias.'
+    });
+
+    fixture.detectChanges();
+
+    const alert = query(
+      '.news-section .news-state-error'
+    );
+
+    expect(alert).not.toBeNull();
+
+    expect(alert?.textContent)
+      .toContain(
+        'No fue posible cargar las noticias.'
+      );
+  });
+
+  it('should retry the news request', () => {
+
+    noticiasState$.next({
+      status: 'error',
+
+      message: 'Error de noticias.'
+    });
+
+    fixture.detectChanges();
+
+    const button = query<HTMLButtonElement>(
+      '.news-section .news-retry-button'
+    );
+
+    expect(button).not.toBeNull();
+
+    button!.click();
+
+    fixture.detectChanges();
+
+    expect(getLatestNewsMock)
+      .toHaveBeenCalledTimes(2);
+
+    expect(getPresentacionMock)
+      .toHaveBeenCalledTimes(1);
   });
 
   it('should provide a link to all news', () => {
-    const link = newsSection().querySelector('.news-more a');
 
-    expect(link?.getAttribute('href')).toBe('/noticias');
+    const link = query<HTMLAnchorElement>(
+      '.news-section a[href="/noticias"]'
+    );
+
+    expect(link).not.toBeNull();
+
+    expect(link?.getAttribute('href'))
+      .toBe('/noticias');
   });
 
   it('should open the selected news detail', () => {
 
-  newsSection()
-    .querySelector<HTMLButtonElement>('.news-link')!
-    .click();
+    const button = query<HTMLButtonElement>(
+      '.news-section app-noticia-card button.news-link'
+    );
 
-  expect(noticiaDialogMock.open)
-    .toHaveBeenCalledTimes(1);
+    expect(button).not.toBeNull();
 
-  expect(noticiaDialogMock.open)
-    .toHaveBeenCalledWith('noticia-004');
-});
+    button!.click();
+
+    expect(openDialogMock)
+      .toHaveBeenCalledExactlyOnceWith(
+        noticias[0].id
+      );
+  });
+
   it('should preserve the institutional introduction', () => {
-    expect(root().querySelector('.about-section')?.textContent).toContain('¿QUIÉNES SOMOS?');
+
+    const section = query(
+      '.about-section'
+    );
+
+    expect(section).not.toBeNull();
+
+    expect(section?.textContent)
+      .toContain(presentacion.titulo);
+
+    expect(section?.textContent)
+      .toContain('Primer párrafo.');
+
+    expect(section?.textContent)
+      .toContain('Segundo párrafo.');
   });
 
   it('should preserve the information of interest section', () => {
-    expect(root().querySelector('.interest-section')?.textContent).toContain(
-      'INFORMACIÓN DE INTERÉS',
+
+    const section = query(
+      '.interest-section'
     );
+
+    expect(section).not.toBeNull();
+
+    expect(section?.textContent)
+      .toContain('INFORMACIÓN DE INTERÉS');
+
+    expect(
+      queryAll('.interest-section .interest-card')
+    ).toHaveLength(3);
   });
 
   it('should not reload news during unrelated change detection', () => {
-    setState({
-      status: 'loading',
-    });
 
-    setState({
+    fixture.detectChanges();
+
+    fixture.detectChanges();
+
+    fixture.detectChanges();
+
+    expect(getLatestNewsMock)
+      .toHaveBeenCalledTimes(1);
+
+    expect(getPresentacionMock)
+      .toHaveBeenCalledTimes(1);
+  });
+
+  it('should display the dialog opening state', () => {
+
+    isOpeningDialog.set(true);
+
+    fixture.detectChanges();
+
+    const section = query(
+      '.news-section'
+    );
+
+    expect(section?.textContent)
+      .toContain('Abriendo noticia');
+  });
+
+  it('should display a dialog opening error', () => {
+
+    dialogError.set(
+      'No fue posible abrir la noticia.'
+    );
+
+    fixture.detectChanges();
+
+    const alert = query(
+      '.news-section .alert-warning'
+    );
+
+    expect(alert).not.toBeNull();
+
+    expect(alert?.textContent)
+      .toContain(
+        'No fue posible abrir la noticia.'
+      );
+  });
+
+  it('should dismiss the dialog opening error', () => {
+
+    dialogError.set(
+      'No fue posible abrir la noticia.'
+    );
+
+    fixture.detectChanges();
+
+    const button = query<HTMLButtonElement>(
+      '.news-section .alert-warning .btn-close'
+    );
+
+    expect(button).not.toBeNull();
+
+    button!.click();
+
+    fixture.detectChanges();
+
+    expect(clearDialogErrorMock)
+      .toHaveBeenCalledTimes(1);
+
+    expect(
+      query('.news-section .alert-warning')
+    ).toBeNull();
+  });
+
+  it('should not open a news dialog automatically', () => {
+
+    expect(openDialogMock)
+      .not.toHaveBeenCalled();
+  });
+
+  /* ========================================
+     NUEVAS PRUEBAS - PRESENTACIÓN
+     ======================================== */
+
+  it('should request the presentation only once', () => {
+
+    expect(getPresentacionMock)
+      .toHaveBeenCalledTimes(1);
+  });
+
+  it('should render the presentation title', () => {
+
+    const title = query(
+      '.presentation-title'
+    );
+
+    expect(title).not.toBeNull();
+
+    expect(title?.textContent?.trim())
+      .toBe(presentacion.titulo);
+  });
+
+  it('should render the presentation content', () => {
+
+    const content = query(
+      '.presentation-text'
+    );
+
+    expect(content).not.toBeNull();
+
+    expect(content?.textContent)
+      .toContain(presentacion.contenido);
+
+    expect(
+      content?.classList.contains('cms-text')
+    ).toBe(true);
+  });
+
+  it('should render both banners', () => {
+
+    const images = queryAll<HTMLImageElement>(
+      '.presentation-banner img'
+    );
+
+    expect(images).toHaveLength(2);
+
+    expect(
+      query('.banner-left img')
+    ).not.toBeNull();
+
+    expect(
+      query('.banner-right img')
+    ).not.toBeNull();
+
+    const layout = query(
+      '.presentation-layout'
+    );
+
+    expect(
+      layout?.classList.contains('with-left-banner')
+    ).toBe(true);
+
+    expect(
+      layout?.classList.contains('with-right-banner')
+    ).toBe(true);
+  });
+
+  it('should preserve original banner URLs', () => {
+
+    const left = query<HTMLImageElement>(
+      '.banner-left img'
+    );
+
+    const right = query<HTMLImageElement>(
+      '.banner-right img'
+    );
+
+    expect(left?.getAttribute('src'))
+      .toBe(presentacion.bannerIzquierdo?.url);
+
+    expect(right?.getAttribute('src'))
+      .toBe(presentacion.bannerDerecho?.url);
+
+    expect(left?.getAttribute('width'))
+      .toBe('600');
+
+    expect(left?.getAttribute('height'))
+      .toBe('1800');
+  });
+
+  it('should render accessible banner descriptions', () => {
+
+    const left = query<HTMLImageElement>(
+      '.banner-left img'
+    );
+
+    const right = query<HTMLImageElement>(
+      '.banner-right img'
+    );
+
+    expect(left?.getAttribute('alt'))
+      .toBe(
+        presentacion.bannerIzquierdo?.descripcion
+      );
+
+    expect(right?.getAttribute('alt'))
+      .toBe(
+        presentacion.bannerDerecho?.descripcion
+      );
+  });
+
+  it('should render the three institutional indicators', () => {
+
+    const indicators = queryAll(
+      '.presentation-indicator strong'
+    );
+
+    expect(indicators).toHaveLength(3);
+
+    expect(
+      indicators.map(
+        element => element.textContent?.trim()
+      )
+    ).toEqual([
+      '16',
+      '10',
+      '72 mil+'
+    ]);
+  });
+
+  it('should link to the institutional history section', () => {
+
+  const link = query<HTMLAnchorElement>(
+    '.presentation-action a'
+  );
+
+  expect(link).not.toBeNull();
+
+  expect(link?.getAttribute('href'))
+    .toBe('/institucional#historia');
+
+  expect(link?.textContent)
+    .toContain('Conoce más sobre nosotros');
+});
+
+  it('should link to pronouncements', () => {
+
+    const link = query<HTMLAnchorElement>(
+      '.interest-link[href="/solicitudes"]'
+    );
+
+    expect(link).not.toBeNull();
+
+    expect(link?.textContent)
+      .toContain('Pronunciamientos');
+  });
+
+  it('should link to affiliates', () => {
+
+    const link = query<HTMLAnchorElement>(
+      '.interest-link[href="/afiliados"]'
+    );
+
+    expect(link).not.toBeNull();
+
+    expect(link?.textContent)
+      .toContain('Afiliados');
+  });
+
+  it('should link to multimedia', () => {
+
+    const link = query<HTMLAnchorElement>(
+      '.interest-link[href="/multimedia"]'
+    );
+
+    expect(link).not.toBeNull();
+
+    expect(link?.textContent)
+      .toContain('Multimedia');
+  });
+
+  it('should handle missing banners', () => {
+
+    presentacionState$.next({
       status: 'success',
-      data: MOCK_NEWS,
+
+      data: {
+        ...presentacion,
+
+        bannerIzquierdo: null,
+
+        bannerDerecho: null
+      }
     });
 
     fixture.detectChanges();
 
-    expect(noticiasMock.getLatestNews).toHaveBeenCalledTimes(1);
-  });
+    expect(
+      queryAll('.presentation-banner')
+    ).toHaveLength(0);
 
-  const noticiaDialogMock = {
-    open: vi.fn(),
+    expect(
+      query('.presentation-main')
+    ).not.toBeNull();
 
-    isOpening: signal(false),
-
-    error: signal<string | null>(null),
-
-    clearError: vi.fn(),
-  };
-
-
-it('should display the dialog opening state', () => {
-
-  noticiaDialogMock.isOpening.set(true);
-
-  fixture.detectChanges();
-
-  expect(root().textContent)
-    .toContain('Abriendo noticia');
-});
-
-it('should display a dialog opening error', () => {
-
-  noticiaDialogMock.error.set(
-    'No fue posible abrir la noticia.'
-  );
-
-  fixture.detectChanges();
-
-  expect(root().textContent)
-    .toContain('No fue posible abrir la noticia.');
-});
-
-it('should dismiss the dialog opening error', async () => {
-
-  noticiaDialogMock.error.set(
-    'No fue posible abrir la noticia.'
-  );
-
-  fixture.detectChanges();
-
-  const closeButton = newsSection()
-    .querySelector<HTMLButtonElement>(
-      'button[aria-label="Cerrar mensaje"]'
+    const layout = query(
+      '.presentation-layout'
     );
 
-  expect(closeButton).not.toBeNull();
+    expect(
+      layout?.classList.contains('with-left-banner')
+    ).toBe(false);
 
-  closeButton!.click();
+    expect(
+      layout?.classList.contains('with-right-banner')
+    ).toBe(false);
+  });
 
-  expect(noticiaDialogMock.clearError)
-    .toHaveBeenCalledTimes(1);
+  it('should handle banner loading errors', () => {
 
-  expect(noticiaDialogMock.error())
-    .toBeNull();
+    const image = query<HTMLImageElement>(
+      '.banner-left img'
+    );
 
-  await fixture.whenStable();
+    expect(image).not.toBeNull();
 
-  fixture.detectChanges();
+    image!.dispatchEvent(
+      new Event('error')
+    );
 
-  expect(newsSection().textContent)
-    .not.toContain('No fue posible abrir la noticia.');
-});
+    fixture.detectChanges();
 
-it('should not open a news dialog automatically', () => {
+    expect(
+      query('.banner-left')
+    ).toBeNull();
 
-  expect(noticiaDialogMock.open)
-    .not.toHaveBeenCalled();
-});
+    expect(
+      query('.banner-right')
+    ).not.toBeNull();
+
+    expect(
+      query('.presentation-main')
+    ).not.toBeNull();
+
+    expect(
+      query('.presentation-layout')
+        ?.classList.contains('with-left-banner')
+    ).toBe(false);
+  });
+
+  it('should render the presentation loading state', () => {
+
+    presentacionState$.next({
+      status: 'loading'
+    });
+
+    fixture.detectChanges();
+
+    const section = query(
+      '.about-section'
+    );
+
+    expect(section?.textContent)
+      .toContain(
+        'Cargando presentación institucional'
+      );
+
+    expect(
+      query('.about-section .spinner-border')
+    ).not.toBeNull();
+
+    expect(
+      query('.presentation-main')
+    ).toBeNull();
+  });
+
+  it('should render the presentation empty state', () => {
+
+    presentacionState$.next({
+      status: 'empty'
+    });
+
+    fixture.detectChanges();
+
+    const section = query(
+      '.about-section'
+    );
+
+    expect(section?.textContent)
+      .toContain(
+        'La presentación institucional'
+      );
+
+    expect(
+      query('.about-section .bi-info-circle')
+    ).not.toBeNull();
+
+    expect(
+      query('.presentation-main')
+    ).toBeNull();
+  });
+
+  it('should render the presentation error state', () => {
+
+    presentacionState$.next({
+      status: 'error',
+
+      message: 'Error de presentación.'
+    });
+
+    fixture.detectChanges();
+
+    const alert = query(
+      '.about-section [role="alert"]'
+    );
+
+    expect(alert).not.toBeNull();
+
+    expect(alert?.textContent)
+      .toContain('Error de presentación.');
+
+    expect(
+      query('.about-section .news-retry-button')
+    ).not.toBeNull();
+  });
+
+  it('should retry the presentation request', () => {
+
+    presentacionState$.next({
+      status: 'error',
+
+      message: 'Error de presentación.'
+    });
+
+    fixture.detectChanges();
+
+    const button = query<HTMLButtonElement>(
+      '.about-section .news-retry-button'
+    );
+
+    expect(button).not.toBeNull();
+
+    button!.click();
+
+    fixture.detectChanges();
+
+    expect(getPresentacionMock)
+      .toHaveBeenCalledTimes(2);
+
+    expect(getLatestNewsMock)
+      .toHaveBeenCalledTimes(1);
+  });
+
+  it('should keep the news section available when presentation fails', () => {
+
+    presentacionState$.next({
+      status: 'error',
+
+      message: 'Error de presentación.'
+    });
+
+    fixture.detectChanges();
+
+    expect(
+      query('.about-section [role="alert"]')
+    ).not.toBeNull();
+
+    expect(
+      query('.news-section')
+    ).not.toBeNull();
+
+    expect(
+      queryAll('.news-section app-noticia-card')
+    ).toHaveLength(3);
+
+    expect(
+      queryAll('.interest-section .interest-card')
+    ).toHaveLength(3);
+
+    expect(getLatestNewsMock)
+      .toHaveBeenCalledTimes(1);
+  });
 
 });

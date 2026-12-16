@@ -1,48 +1,150 @@
 import { AsyncPipe } from '@angular/common';
-import { NoticiaDialogService } from '../noticias/services/noticia-dialog.service';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
-import { Router, RouterModule } from '@angular/router';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal
+} from '@angular/core';
 
-import { BehaviorSubject, switchMap } from 'rxjs';
+import { RouterModule } from '@angular/router';
 
-import { NoticiasService } from '../noticias/services/noticias.service';
+import {
+  BehaviorSubject,
+  switchMap
+} from 'rxjs';
 
-import { NoticiaCard } from '../noticias/components/noticia-card/noticia-card';
+import {
+  NoticiasService
+} from '../noticias/services/noticias.service';
+
+import {
+  NoticiaDialogService
+} from '../noticias/services/noticia-dialog.service';
+
+import {
+  NoticiaCard
+} from '../noticias/components/noticia-card/noticia-card';
+
+import {
+  PresentacionHomeService
+} from './services/presentacion-home.service';
+
+import {
+  MediaAsset
+} from '../shared/models/media-asset.model';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterModule, AsyncPipe, NoticiaCard],
+
+  imports: [
+    RouterModule,
+    AsyncPipe,
+    NoticiaCard
+  ],
+
   templateUrl: './home.html',
+
   styleUrl: './home.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
+
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class Home {
-  private readonly noticiasService = inject(NoticiasService);
 
-  private readonly router = inject(Router);
+  /* ========================================
+     PRESENTACIÓN INSTITUCIONAL
+     ======================================== */
 
-  private readonly reloadNews$ = new BehaviorSubject<void>(undefined);
+  private readonly presentacionService =
+    inject(PresentacionHomeService);
 
-  readonly noticiasState$ = this.reloadNews$.pipe(
-    switchMap(() => this.noticiasService.getLatestNews()),
-  );
+  private readonly reloadPresentacion$ =
+    new BehaviorSubject<void>(undefined);
+
+  private readonly failedBannerUrls =
+    signal<ReadonlySet<string>>(new Set<string>());
+
+  readonly presentacionState$ =
+    this.reloadPresentacion$.pipe(
+      switchMap(() =>
+        this.presentacionService.getPresentacion()
+      )
+    );
+
+  retryPresentacion(): void {
+
+    this.failedBannerUrls.set(new Set<string>());
+
+    this.reloadPresentacion$.next();
+  }
+
+  getBannerUrl(
+    banner: MediaAsset | null
+  ): string | null {
+
+    if (
+      !banner ||
+      !banner.contentType.startsWith('image/') ||
+      this.failedBannerUrls().has(banner.url)
+    ) {
+      return null;
+    }
+
+    return banner.url;
+  }
+
+  getBannerAlt(banner: MediaAsset): string {
+
+    return banner.descripcion.trim() ||
+      banner.titulo.trim() ||
+      'Banner institucional del CRIDEC';
+  }
+
+  onBannerError(url: string): void {
+
+    this.failedBannerUrls.update(
+      current => new Set([...current, url])
+    );
+  }
+
+  /* ========================================
+     NOTICIAS
+     ======================================== */
+
+  private readonly noticiasService =
+    inject(NoticiasService);
+
+  private readonly noticiaDialogService =
+    inject(NoticiaDialogService);
+
+  private readonly reloadNews$ =
+    new BehaviorSubject<void>(undefined);
+
+  readonly isOpeningNews =
+    this.noticiaDialogService.isOpening;
+
+  readonly newsDialogError =
+    this.noticiaDialogService.error;
+
+  readonly noticiasState$ =
+    this.reloadNews$.pipe(
+      switchMap(() =>
+        this.noticiasService.getLatestNews()
+      )
+    );
 
   retryNews(): void {
+
     this.reloadNews$.next();
   }
 
   abrirNoticia(noticiaId: string): void {
+
     void this.noticiaDialogService.open(noticiaId);
   }
 
   clearNewsDialogError(): void {
+
     this.noticiaDialogService.clearError();
   }
-
-  private readonly noticiaDialogService = inject(NoticiaDialogService);
-
-  readonly isOpeningNews = this.noticiaDialogService.isOpening;
-
-  readonly newsDialogError = this.noticiaDialogService.error;
 }
