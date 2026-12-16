@@ -1,40 +1,198 @@
+<section class="historia-section" aria-labelledby="historia-heading">
+    @if (historiaState$ | async; as state) {
+
+    @switch (state.status) {
+
+    @case ('loading') {
+
+    <h3 id="historia-heading" class="historia-heading">
+        Historia
+    </h3>
+
+    <div class="cms-state" role="status">
+
+        <div class="spinner-border cms-spinner" aria-hidden="true"></div>
+
+        <p class="mb-0">
+            Cargando historia del CRIDEC...
+        </p>
+
+    </div>
+    }
+
+    @case ('success') {
+
+    @if (state.data; as historia) {
+
+    <div class="historia-layout" [class.historia-with-images]="
+                            historia.imagenes.length > 0
+                        ">
+
+        <article class="historia-content">
+
+            <h3 id="historia-heading" class="historia-heading">
+                Historia
+            </h3>
+
+            <div class="historia-text cms-text">{{ historia.contenido }}</div>
+
+        </article>
+
+        @if (historia.imagenes.length > 0) {
+
+        <div class="historia-gallery historia-gallery-left" role="group" aria-label="Fotografías históricas">
+
+            @for (
+            imagen of getLeftImages(historia.imagenes);
+            track $index
+            ) {
+
+            <a class="historia-image-link" [href]="imagen.url" target="_blank" rel="noopener noreferrer"
+                [attr.aria-label]="
+                                            'Abrir imagen original en una nueva pestaña: '
+                                            + getImageAlt(imagen)
+                                        ">
+
+                @if (
+                !hasImageError(
+                getThumbnailUrl(imagen)
+                )
+                ) {
+
+                <img class="historia-image" [src]="getThumbnailUrl(imagen)" [alt]="getImageAlt(imagen)" loading="lazy"
+                    decoding="async" (error)="onImageError(
+                                                    getThumbnailUrl(imagen)
+                                                )" />
+
+                } @else {
+
+                <span class="historia-image-placeholder">
+
+                    <i class="bi bi-image" aria-hidden="true"></i>
+
+                    Ver imagen original
+
+                </span>
+
+                }
+
+            </a>
+
+            }
+
+        </div>
+
+        @if (
+        getRightImages(historia.imagenes).length > 0
+        ) {
+
+        <div class="historia-gallery historia-gallery-right" role="group" aria-label="Más fotografías históricas">
+
+            @for (
+            imagen of getRightImages(historia.imagenes);
+            track $index
+            ) {
+
+            <a class="historia-image-link" [href]="imagen.url" target="_blank" rel="noopener noreferrer"
+                [attr.aria-label]="
+                                                'Abrir imagen original en una nueva pestaña: '
+                                                + getImageAlt(imagen)
+                                            ">
+
+                @if (
+                !hasImageError(
+                getThumbnailUrl(imagen)
+                )
+                ) {
+
+                <img class="historia-image" [src]="getThumbnailUrl(imagen)" [alt]="getImageAlt(imagen)" loading="lazy"
+                    decoding="async" (error)="onImageError(
+                                                        getThumbnailUrl(imagen)
+                                                    )" />
+
+                } @else {
+
+                <span class="historia-image-placeholder">
+
+                    <i class="bi bi-image" aria-hidden="true"></i>
+
+                    Ver imagen original
+
+                </span>
+
+                }
+
+            </a>
+
+            }
+
+        </div>
+
+        }
+
+        }
+
+    </div>
+
+    }
+
+    }
+
+    @case ('empty') {
+
+    <h3 id="historia-heading" class="historia-heading">
+        Historia
+    </h3>
+
+    <div class="cms-state" role="status">
+
+        <i class="bi bi-info-circle" aria-hidden="true"></i>
+
+        <p class="mb-0">
+            Actualmente no hay información
+            histórica publicada.
+        </p>
+
+    </div>
+
+    }
+
+    @case ('error') {
+
+    <h3 id="historia-heading" class="historia-heading">
+        Historia
+    </h3>
+
+    <div class="cms-state cms-state-error" role="alert">
+
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+
+        <p class="mb-0">
+            {{ state.message }}
+        </p>
+
+        <button type="button" class="btn cms-retry-button" (click)="retryHistoria()">
+
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+
+            Reintentar
+
+        </button>
+
+    </div>
+
+    }
+
+    }
+
+    }
+</section>
+
 <div class="container-fluid">
     <div class="row">
         <div class="col-md-1"></div>
         <div class="col-md-10 col-sm-12">
-            <div class="row">
-                <h3 style="margin-top: 20px;">Historia</h3>
-                <p>
-                    El Consejo Regional Indígena de Caldas en 1985, después de dividirse en el Consejo Regional Indígena
-                    del
-                    Occidente Colombiano -CRIDOC- que se fundó en 1981 y acogía también los departamentos de Risaralda y
-                    Antioquia. Nuestra organización tiene las bases en la época de los 60s donde los Mayores, hombres y
-                    mujeres se unieron a los diferentes sectores sociales, especialmente a los Campesinos y
-                    trabajadores,
-                    para alzar la bandera de lucha por la tierra y los Cabildos y se remonta a las raíces milenarias de
-                    lucha de nuestro pueblo.
-                    El pueblo Embera Chamí de Caldas hace parte de la gran Nación Embera que está conformada por los
-                    pueblos
-                    Chamí, Eyabida, Dóbida, Óibida y Eperara Siapidara. La mayoría de nuestra población se concentra en
-                    el
-                    municipio de Riosucio, en los resguardos conformados en la época de la colonia: Nuestra Señora
-                    Candelaria de La Montaña, San Lorenzo, Cañamomo Lomaprieta y Escopetera Pirza. De estos Resguardos
-                    migraron numerosas familias a municipios cercanos conformando en el siglo XX otras comunidades como
-                    lo
-                    son: La Soledad (Filadelfia) con población proveniente de La Montaña y Cañamomo), Cauromá y La Trina
-                    (Supía) con indígenas de San Lorenzo, Damasco (Neira) con indígenas de Escopetera Pirza, y Cartama
-                    (Marmato) por indígenas de los cuatro resguardos primigenios.
-                    En este mismo siglo migraron indígenas de la región del Chamí o gran Resguardo Chamí, dando lugar a
-                    nuevas comunidades como: La Albania (San José y Risaralda, Caldas), Totumal (Belalcázar), Ambacheke
-                    La
-                    Plata (Palestina), Dachijoma (Anserma), El Palmar (Filadelfia), Bakurukar - Raíces (Viterbo) y Dachi
-                    Drua (San José). Estas comunidades indígenas se consideran con más alto grado de vulnerabilidad
-                    debido a
-                    que la permanencia del Jaibanismo y la lengua emberá (Embera Bedea) y el trabajo asalariado en las
-                    fincas les ha generado una fuerte oleada de discriminación, abandono estatal manifiesto en pobreza
-                    extrema y asimilación cultural.
-                </p>
-            </div>
+
 
             <div class="row">
 
