@@ -1,0 +1,21 @@
+:host {
+    display: block;
+
+    width: 100%;
+
+    min-width: 0;
+}
+
+.institutional-logo {
+    display: block;
+
+    width: 100%;
+
+    height: auto;
+
+    max-height: var(--logo-max-height, 110px);
+
+    object-fit: contain;
+
+    object-position: center;
+}

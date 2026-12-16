@@ -1,0 +1,18 @@
+@if (logoState$ | async; as state) {
+
+@if (state.status === 'success') {
+
+@if (state.data; as logo) {
+
+@if (getLogoUrl(logo); as url) {
+
+<img class="institutional-logo" [src]="url" alt="Logo CRIDEC" [attr.width]="logo.ancho ?? null"
+    [attr.height]="logo.alto ?? null" decoding="async" (error)="onImageError(url)" />
+
+}
+
+}
+
+}
+
+}

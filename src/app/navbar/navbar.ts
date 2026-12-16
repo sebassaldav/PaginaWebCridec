@@ -1,36 +1,20 @@
+import { LogoInstitucional } from '../shared/components/logo-institucional/logo-institucional';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  signal
-} from '@angular/core';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 
-import {
-  NavigationEnd,
-  Router,
-  RouterLink,
-  RouterLinkActive
-} from '@angular/router';
-
-import {
-  takeUntilDestroyed
-} from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { filter } from 'rxjs';
 
 @Component({
   selector: 'app-navbar',
-  imports: [
-    RouterLink,
-    RouterLinkActive
-  ],
+  imports: [RouterLink, RouterLinkActive, LogoInstitucional],
   templateUrl: './navbar.html',
   styleUrl: './navbar.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Navbar {
-
   private readonly router = inject(Router);
 
   private readonly menuOpen = signal(false);
@@ -38,35 +22,26 @@ export class Navbar {
   readonly isMenuOpen = this.menuOpen.asReadonly();
 
   constructor() {
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
 
-    this.router.events.pipe(
-
-      filter(event => event instanceof NavigationEnd),
-
-      takeUntilDestroyed()
-
-    ).subscribe(() => {
-
-      this.closeMenu();
-
-    });
-
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => {
+        this.closeMenu();
+      });
   }
 
   toggleMenu(): void {
-
-    this.menuOpen.update(current => !current);
-
+    this.menuOpen.update((current) => !current);
   }
 
   closeMenu(): void {
-
     this.menuOpen.set(false);
-
   }
 
   onEscape(event: Event, toggler: HTMLButtonElement): void {
-
     if (!this.isMenuOpen()) {
       return;
     }
@@ -80,7 +55,5 @@ export class Navbar {
     this.closeMenu();
 
     toggler.focus();
-
   }
-
 }

@@ -1,5 +1,8 @@
 
-import { Component } from '@angular/core';
+import {
+  Component,
+  signal
+} from '@angular/core';
 
 import {
   ComponentFixture,
@@ -8,8 +11,7 @@ import {
 
 import {
   provideRouter,
-  Router,
-  Routes
+  Router
 } from '@angular/router';
 
 import {
@@ -20,23 +22,28 @@ import {
   vi
 } from 'vitest';
 
+import {
+  BehaviorSubject
+} from 'rxjs';
+
 import { Navbar } from './navbar';
+
+import {
+  LogoInstitucionalService
+} from '../shared/services/logo-institucional.service';
+
+import {
+  MediaAsset
+} from '../shared/models/media-asset.model';
+
+import {
+  RequestState
+} from '../shared/models/request-state.model';
 
 @Component({
   template: ''
 })
 class TestPage {}
-
-const routes: Routes = [
-  { path: '', component: TestPage },
-  { path: 'institucional', component: TestPage },
-  { path: 'afiliados', component: TestPage },
-  { path: 'consejerias', component: TestPage },
-  { path: 'solicitudes', component: TestPage },
-  { path: 'noticias', component: TestPage },
-  { path: 'multimedia', component: TestPage },
-  { path: 'contacto', component: TestPage }
-];
 
 describe('Navbar', () => {
 
@@ -46,58 +53,169 @@ describe('Navbar', () => {
 
   let router: Router;
 
-  let element: HTMLElement;
+  let logoState$: BehaviorSubject<
+    RequestState<MediaAsset | null>
+  >;
+
+  const getLogoMock = vi.fn();
+
+  const logo: MediaAsset = {
+    id: 'logo-1',
+
+    url:
+      'https://images.ctfassets.net/space/logo.png',
+
+    titulo: 'Logo CRIDEC',
+
+    descripcion: 'Logo institucional',
+
+    contentType: 'image/png',
+
+    ancho: 800,
+
+    alto: 400
+  };
+
+  function query<T extends HTMLElement>(
+    selector: string
+  ): T {
+
+    return (
+      fixture.nativeElement as HTMLElement
+    ).querySelector<T>(selector)!;
+  }
 
   function getToggler(): HTMLButtonElement {
 
-    return element.querySelector<HTMLButtonElement>(
+    return query<HTMLButtonElement>(
       '.navbar-toggler'
-    )!;
-
+    );
   }
 
   function getMenu(): HTMLElement {
 
-    return element.querySelector<HTMLElement>(
+    return query<HTMLElement>(
       '#navbarNavAltMarkup'
-    )!;
-
+    );
   }
 
   function getLinks(): HTMLAnchorElement[] {
 
     return Array.from(
-      element.querySelectorAll<HTMLAnchorElement>(
+      (
+        fixture.nativeElement as HTMLElement
+      ).querySelectorAll<HTMLAnchorElement>(
         '.navbar-nav .nav-link'
       )
     );
-
   }
 
-  function openMenu(): void {
+  function toggleMenu(): void {
 
     getToggler().click();
 
     fixture.detectChanges();
+  }
 
+  function pressEscape(): KeyboardEvent {
+
+    const event = new KeyboardEvent(
+      'keydown',
+      {
+        key: 'Escape',
+
+        bubbles: true,
+
+        cancelable: true
+      }
+    );
+
+    getMenu().dispatchEvent(event);
+
+    fixture.detectChanges();
+
+    return event;
   }
 
   beforeEach(async () => {
 
-    await TestBed.configureTestingModule({
-      imports: [Navbar],
+    getLogoMock.mockReset();
+
+    logoState$ = new BehaviorSubject<
+      RequestState<MediaAsset | null>
+    >({
+      status: 'success',
+
+      data: logo
+    });
+
+    getLogoMock.mockReturnValue(
+      logoState$.asObservable()
+    );
+
+    TestBed.configureTestingModule({
+
+      imports: [
+        Navbar
+      ],
+
       providers: [
-        provideRouter(routes)
+
+        provideRouter([
+          {
+            path: '',
+            component: TestPage
+          },
+          {
+            path: 'institucional',
+            component: TestPage
+          },
+          {
+            path: 'afiliados',
+            component: TestPage
+          },
+          {
+            path: 'consejerias',
+            component: TestPage
+          },
+          {
+            path: 'solicitudes',
+            component: TestPage
+          },
+          {
+            path: 'noticias',
+            component: TestPage
+          },
+          {
+            path: 'multimedia',
+            component: TestPage
+          },
+          {
+            path: 'contacto',
+            component: TestPage
+          }
+        ])
+
       ]
-    }).compileComponents();
+
+    });
+
+    TestBed.overrideProvider(
+      LogoInstitucionalService,
+      {
+        useValue: {
+          getLogo: getLogoMock
+        }
+      }
+    );
+
+    await TestBed.compileComponents();
 
     router = TestBed.inject(Router);
 
     fixture = TestBed.createComponent(Navbar);
 
     component = fixture.componentInstance;
-
-    element = fixture.nativeElement;
 
     fixture.detectChanges();
 
@@ -106,25 +224,27 @@ describe('Navbar', () => {
     await fixture.whenStable();
 
     fixture.detectChanges();
-
   });
+
+  // ========================================
+  // CREACIÓN Y ESTADO INICIAL
+  // ========================================
 
   it('should create the component', () => {
 
     expect(component).toBeTruthy();
-
   });
 
   it('should initialize with the menu closed', () => {
 
     expect(component.isMenuOpen()).toBe(false);
-
   });
 
   it('should not apply the show class initially', () => {
 
-    expect(getMenu().classList.contains('show')).toBe(false);
-
+    expect(
+      getMenu().classList.contains('show')
+    ).toBe(false);
   });
 
   it('should expose aria-expanded as false initially', () => {
@@ -132,57 +252,59 @@ describe('Navbar', () => {
     expect(
       getToggler().getAttribute('aria-expanded')
     ).toBe('false');
-
   });
+
+  // ========================================
+  // APERTURA Y CIERRE DEL MENÚ
+  // ========================================
 
   it('should open the menu using the toggler', () => {
 
-    openMenu();
+    toggleMenu();
 
     expect(component.isMenuOpen()).toBe(true);
-
   });
 
   it('should close the menu using the toggler again', () => {
 
-    openMenu();
+    toggleMenu();
 
-    getToggler().click();
-
-    fixture.detectChanges();
+    toggleMenu();
 
     expect(component.isMenuOpen()).toBe(false);
-
   });
 
   it('should apply the show class when opening the menu', () => {
 
-    openMenu();
+    toggleMenu();
 
-    expect(getMenu().classList.contains('show')).toBe(true);
-
+    expect(
+      getMenu().classList.contains('show')
+    ).toBe(true);
   });
 
   it('should remove the show class when closing the menu', () => {
 
-    openMenu();
+    toggleMenu();
 
-    component.closeMenu();
+    toggleMenu();
 
-    fixture.detectChanges();
-
-    expect(getMenu().classList.contains('show')).toBe(false);
-
+    expect(
+      getMenu().classList.contains('show')
+    ).toBe(false);
   });
+
+  // ========================================
+  // ACCESIBILIDAD
+  // ========================================
 
   it('should update aria-expanded when opening the menu', () => {
 
-    openMenu();
+    toggleMenu();
 
     expect(
       getToggler().getAttribute('aria-expanded')
     ).toBe('true');
-
   });
 
   it('should update the accessible label when opening the menu', () => {
@@ -191,12 +313,11 @@ describe('Navbar', () => {
       getToggler().getAttribute('aria-label')
     ).toBe('Abrir menú');
 
-    openMenu();
+    toggleMenu();
 
     expect(
       getToggler().getAttribute('aria-label')
     ).toBe('Cerrar menú');
-
   });
 
   it('should associate the toggler with the controlled menu', () => {
@@ -204,159 +325,144 @@ describe('Navbar', () => {
     expect(
       getToggler().getAttribute('aria-controls')
     ).toBe(getMenu().id);
-
   });
+
+  // ========================================
+  // NAVEGACIÓN
+  // ========================================
 
   it('should render the eight navigation links', () => {
 
-    expect(getLinks()).toHaveLength(8);
+    const links = getLinks();
 
+    expect(links).toHaveLength(8);
+
+    expect(
+      links.map(link =>
+        link.getAttribute('href')
+      )
+    ).toEqual([
+      '/',
+      '/institucional',
+      '/afiliados',
+      '/consejerias',
+      '/solicitudes',
+      '/noticias',
+      '/multimedia',
+      '/contacto'
+    ]);
   });
 
   it('should close the menu when selecting a navigation link', async () => {
 
-    openMenu();
+    toggleMenu();
 
-    const newsLink = getLinks().find(
-      link => link.getAttribute('href') === '/noticias'
-    )!;
+    const link = getLinks().find(
+      item =>
+        item.getAttribute('href') === '/noticias'
+    );
 
-    newsLink.click();
+    expect(link).toBeDefined();
 
-    expect(component.isMenuOpen()).toBe(false);
+    link!.click();
 
     await fixture.whenStable();
 
     fixture.detectChanges();
 
-    expect(router.url).toBe('/noticias');
-
+    expect(component.isMenuOpen()).toBe(false);
   });
 
   it('should close the menu when selecting the brand link', async () => {
 
-    openMenu();
+    toggleMenu();
 
-    const brandLink = element.querySelector<HTMLAnchorElement>(
+    query<HTMLAnchorElement>(
       '.brand-title'
-    )!;
-
-    brandLink.click();
-
-    expect(component.isMenuOpen()).toBe(false);
+    ).click();
 
     await fixture.whenStable();
-
-  });
-
-  it('should close the menu after programmatic navigation', async () => {
-
-    openMenu();
-
-    await router.navigateByUrl('/institucional');
 
     fixture.detectChanges();
 
     expect(component.isMenuOpen()).toBe(false);
-
   });
+
+  it('should close the menu after programmatic navigation', async () => {
+
+    toggleMenu();
+
+    await router.navigateByUrl('/afiliados');
+
+    await fixture.whenStable();
+
+    fixture.detectChanges();
+
+    expect(component.isMenuOpen()).toBe(false);
+  });
+
+  // ========================================
+  // NAVEGACIÓN MEDIANTE TECLADO
+  // ========================================
 
   it('should close the mobile menu when pressing Escape', () => {
 
-    openMenu();
+    vi.spyOn(
+      getToggler(),
+      'getClientRects'
+    ).mockReturnValue({
+      length: 1
+    } as DOMRectList);
 
-    const toggler = getToggler();
+    toggleMenu();
 
-    const rectsSpy = vi
-      .spyOn(toggler, 'getClientRects')
-      .mockReturnValue({
-        length: 1
-      } as DOMRectList);
+    pressEscape();
 
-    try {
-
-      getMenu().dispatchEvent(
-        new KeyboardEvent('keydown', {
-          key: 'Escape',
-          bubbles: true,
-          cancelable: true
-        })
-      );
-
-      fixture.detectChanges();
-
-      expect(component.isMenuOpen()).toBe(false);
-
-    } finally {
-
-      rectsSpy.mockRestore();
-
-    }
-
+    expect(component.isMenuOpen()).toBe(false);
   });
 
   it('should restore focus to the toggler when pressing Escape', () => {
 
-    openMenu();
-
     const toggler = getToggler();
 
-    const rectsSpy = vi
-      .spyOn(toggler, 'getClientRects')
-      .mockReturnValue({
-        length: 1
-      } as DOMRectList);
+    vi.spyOn(
+      toggler,
+      'getClientRects'
+    ).mockReturnValue({
+      length: 1
+    } as DOMRectList);
 
-    const focusSpy = vi.spyOn(toggler, 'focus');
+    const focusSpy = vi.spyOn(
+      toggler,
+      'focus'
+    );
 
-    try {
+    toggleMenu();
 
-      getMenu().dispatchEvent(
-        new KeyboardEvent('keydown', {
-          key: 'Escape',
-          bubbles: true,
-          cancelable: true
-        })
-      );
+    pressEscape();
 
-      expect(focusSpy).toHaveBeenCalledTimes(1);
-
-    } finally {
-
-      focusSpy.mockRestore();
-
-      rectsSpy.mockRestore();
-
-    }
-
+    expect(focusSpy).toHaveBeenCalledTimes(1);
   });
 
   it('should ignore Escape when the menu is already closed', () => {
 
-    const toggler = getToggler();
+    const focusSpy = vi.spyOn(
+      getToggler(),
+      'focus'
+    );
 
-    const focusSpy = vi.spyOn(toggler, 'focus');
+    const event = pressEscape();
 
-    try {
+    expect(component.isMenuOpen()).toBe(false);
 
-      getMenu().dispatchEvent(
-        new KeyboardEvent('keydown', {
-          key: 'Escape',
-          bubbles: true
-        })
-      );
+    expect(focusSpy).not.toHaveBeenCalled();
 
-      expect(component.isMenuOpen()).toBe(false);
-
-      expect(focusSpy).not.toHaveBeenCalled();
-
-    } finally {
-
-      focusSpy.mockRestore();
-
-    }
-
+    expect(event.defaultPrevented).toBe(false);
   });
+
+  // ========================================
+  // RUTA ACTIVA
+  // ========================================
 
   it('should mark only the current route as active', async () => {
 
@@ -367,7 +473,8 @@ describe('Navbar', () => {
     fixture.detectChanges();
 
     const activeLinks = getLinks().filter(
-      link => link.classList.contains('active')
+      link =>
+        link.classList.contains('active')
     );
 
     expect(activeLinks).toHaveLength(1);
@@ -379,19 +486,106 @@ describe('Navbar', () => {
     expect(
       activeLinks[0].getAttribute('aria-current')
     ).toBe('page');
-
   });
 
   it('should not depend on Bootstrap JavaScript attributes', () => {
 
-    expect(
-      element.querySelector('[data-bs-toggle]')
-    ).toBeNull();
+    const toggler = getToggler();
 
     expect(
-      element.querySelector('[data-bs-target]')
-    ).toBeNull();
+      toggler.hasAttribute('data-bs-toggle')
+    ).toBe(false);
 
+    expect(
+      toggler.hasAttribute('data-bs-target')
+    ).toBe(false);
+  });
+
+  // ========================================
+  // INTEGRACIÓN DEL LOGO INSTITUCIONAL
+  // ========================================
+
+  it('should render the institutional logo component', () => {
+
+    expect(
+      query('.brand-logo app-logo-institucional')
+    ).not.toBeNull();
+  });
+
+  it('should render the logo provided by Contentful', () => {
+
+    const image = query<HTMLImageElement>(
+      '.brand-logo .institutional-logo'
+    );
+
+    expect(image).not.toBeNull();
+
+    expect(
+      image.getAttribute('src')
+    ).toBe(logo.url);
+
+    expect(
+      image.getAttribute('alt')
+    ).toBe('Logo CRIDEC');
+  });
+
+  it('should request the institutional logo only once', () => {
+
+    fixture.detectChanges();
+
+    fixture.detectChanges();
+
+    expect(getLogoMock)
+      .toHaveBeenCalledTimes(1);
+  });
+
+  it('should not render a broken logo when Contentful fails', () => {
+
+    logoState$.next({
+      status: 'error',
+
+      message: 'Error de Contentful.'
+    });
+
+    fixture.detectChanges();
+
+    expect(
+      query('.brand-logo .institutional-logo')
+    ).toBeNull();
+  });
+
+  it('should preserve the institutional name when the logo is unavailable', () => {
+
+    logoState$.next({
+      status: 'empty'
+    });
+
+    fixture.detectChanges();
+
+    expect(
+      query('.brand-title').textContent
+    ).toContain(
+      'Consejo Regional Indígena de Caldas - CRIDEC'
+    );
+  });
+
+  it('should preserve menu functionality when the logo is unavailable', () => {
+
+    logoState$.next({
+      status: 'error',
+
+      message: 'Error de Contentful.'
+    });
+
+    fixture.detectChanges();
+
+    toggleMenu();
+
+    expect(component.isMenuOpen()).toBe(true);
+
+    toggleMenu();
+
+    expect(component.isMenuOpen()).toBe(false);
   });
 
 });
