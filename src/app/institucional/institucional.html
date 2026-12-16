@@ -192,8 +192,6 @@
     <div class="row">
         <div class="col-md-1"></div>
         <div class="col-md-10 col-sm-12">
-
-
             <div class="row">
 
                 <h2 style="margin-top: 20px;">
@@ -305,52 +303,151 @@
                 }
 
             </div>
-
-            <div class="row">
-                <h2 style="margin-top: 20px;">PRINCIPIOS</h2>
-                <div class="col-md-1"></div>
-                <div class="col-md-2">
-                    <h5>Unidad</h5>
-                    <p>
-                        Es concebirse como pueblo; pensar y tomar decisiones en conjunto; ser capaces de dialogar y
-                        concertar; tener aspiraciones comunes y realizar acciones colectivas que apunten a la
-                        construcción y consolidación de la integridad étnica y cultural.
-                    </p>
-                </div>
-                <div class="col-md-2">
-                    <h5>Territorio</h5>
-                    <p>
-                        Concebido como el espacio físico y espiritual, integral, vital y sagrado para la pervivencia y
-                        armonía del ser de los pueblos y a naturaleza, el cual estamos llamados a defender y respetar a
-                        través de la lucha y la resistencia.
-                    </p>
-                </div>
-                <div class="col-md-2">
-                    <h5>Cultura</h5>
-                    <p>
-                        Es todo lo relacionado con nuestra identidad, cosmovisión, cosmogonía, usos y costumbres
-                        tradicionales y ancestrales de cada comunidad indígena.
-                    </p>
-                </div>
-                <div class="col-md-2">
-                    <h5>Autonomía</h5>
-                    <p>
-                        Es el fortalecimiento del gobierno propio para ejercer la autodeterminación con la capacidad de
-                        tomar decisiones, planificar, legislar y aplicar justicia de conformidad con las orientaciones
-                        de la comunidad, definiendo nuestras prioridades para el desarrollo de los planes de vida.
-                    </p>
-                </div>
-                <div class="col-md-2">
-                    <h5>Espiritualidad</h5>
-                    <p>
-                        Es la conexión con la madre naturaleza, el cosmos, el universo, los espíritus sagrados, como
-                        formas de protección, armonía, equilibrio y la permanencia de nuestros territorios ancestrales a
-                        través del tiempo.
-                    </p>
-                </div>
-                <div class="col-md-1"></div>
-            </div>
         </div>
         <div class="col-md-1"></div>
     </div>
 </div>
+<section class="principios-section" aria-labelledby="principios-heading">
+
+    <h2 id="principios-heading" class="principios-heading">
+        PRINCIPIOS
+    </h2>
+
+    @if (principiosState$ | async; as state) {
+
+    @switch (state.status) {
+
+    @case ('loading') {
+
+    <div class="cms-state" role="status">
+
+        <div class="spinner-border cms-spinner" aria-hidden="true"></div>
+
+        <p class="mb-0">
+            Cargando principios del CRIDEC...
+        </p>
+
+    </div>
+
+    }
+
+    @case ('success') {
+
+    <div class="principios-list">
+
+        @for (
+        principio of state.data;
+        track principio.id;
+        let odd = $odd
+        ) {
+
+        <article class="principio-item" [class.principio-reverse]="odd" [class.principio-without-image]="
+                                !principio.imagen
+                            " [attr.aria-labelledby]="
+                                'principio-heading-' + principio.id
+                            ">
+
+            @if (principio.imagen; as imagen) {
+
+            @let imageUrl =
+            getPrincipioImageUrl(imagen);
+
+            <figure class="principio-media">
+
+                <a class="principio-image-link" [href]="imagen.url" target="_blank" rel="noopener noreferrer"
+                    [attr.aria-label]="
+                                            'Abrir fotografía de '
+                                            + principio.nombre
+                                            + ' en una nueva pestaña'
+                                        ">
+
+                    @if (
+                    !hasPrincipioImageError(imageUrl)
+                    ) {
+
+                    <img class="principio-image" [src]="imageUrl" [alt]="getPrincipioImageAlt(
+                                                    imagen,
+                                                    principio.nombre
+                                                )" loading="lazy" decoding="async" (error)="onPrincipioImageError(
+                                                    imageUrl
+                                                )" />
+
+                    } @else {
+
+                    <span class="principio-image-placeholder">
+
+                        <i class="bi bi-image" aria-hidden="true"></i>
+
+                        Ver fotografía original
+
+                    </span>
+
+                    }
+
+                </a>
+
+            </figure>
+
+            }
+
+            <div class="principio-content">
+
+                <h3 class="principio-title" [id]="
+                                        'principio-heading-' + principio.id
+                                    ">
+                    {{ principio.nombre }}
+                </h3>
+
+                <div class="principio-text cms-text">{{ principio.contenido }}</div>
+
+            </div>
+
+        </article>
+
+        }
+
+    </div>
+
+    }
+
+    @case ('empty') {
+
+    <div class="cms-state" role="status">
+
+        <i class="bi bi-info-circle" aria-hidden="true"></i>
+
+        <p class="mb-0">
+            Actualmente no hay principios publicados.
+        </p>
+
+    </div>
+
+    }
+
+    @case ('error') {
+
+    <div class="cms-state cms-state-error" role="alert">
+
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+
+        <p class="mb-0">
+            {{ state.message }}
+        </p>
+
+        <button type="button" class="btn cms-retry-button" (click)="retryPrincipios()">
+
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+
+            Reintentar
+
+        </button>
+
+    </div>
+
+    }
+
+    }
+
+    }
+
+</section>

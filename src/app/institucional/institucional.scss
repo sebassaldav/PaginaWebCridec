@@ -351,3 +351,301 @@ p {
     }
   }
 }
+
+/* ========================================
+   PRINCIPIOS
+   ======================================== */
+
+.principios-section {
+  width: min(1600px, calc(100% - 48px));
+
+  margin: 56px auto 0;
+}
+
+.principios-heading {
+  margin: 0 0 32px;
+
+  color: var(--cridec-green);
+
+  &::after {
+    content: '';
+
+    display: block;
+
+    width: 54px;
+    height: 3px;
+
+    margin-top: 10px;
+
+    background: var(--cridec-gold);
+
+    border-radius: 10px;
+  }
+}
+
+.principios-list {
+  display: flex;
+  flex-direction: column;
+
+  gap: 16px;
+}
+
+/* ========================================
+   DISTRIBUCIÓN ZIGZAG
+   ======================================== */
+
+.principio-item {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 22fr)
+    minmax(0, 78fr);
+
+  grid-template-areas: "media content";
+
+  align-items: center;
+
+  gap: 28px;
+
+  padding: 20px;
+
+  background: var(--cridec-white, #fff);
+
+  border: 1px solid var(--cridec-border, #deded6);
+  border-radius: 12px;
+
+  box-shadow: 0 4px 16px rgba(36, 51, 43, .06);
+}
+
+.principio-item.principio-reverse {
+  grid-template-columns:
+    minmax(0, 78fr)
+    minmax(0, 22fr);
+
+  grid-template-areas: "content media";
+}
+
+.principio-item.principio-without-image {
+  grid-template-columns: minmax(0, 1fr);
+
+  grid-template-areas: "content";
+}
+
+/* ========================================
+   FOTOGRAFÍAS
+   ======================================== */
+
+.principio-media {
+  grid-area: media;
+
+  min-width: 0;
+
+  margin: 0;
+}
+
+.principio-image-link {
+  display: block;
+
+  width: 100%;
+
+  aspect-ratio: 4 / 3;
+
+  overflow: hidden;
+
+  background: var(--cridec-white, #fff);
+
+  border: 1px solid var(--cridec-border, #deded6);
+  border-radius: 8px;
+
+  text-decoration: none;
+
+  transition:
+    transform .2s ease,
+    box-shadow .2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+
+    box-shadow: 0 6px 18px rgba(36, 51, 43, .14);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--cridec-gold);
+
+    outline-offset: 3px;
+  }
+}
+
+.principio-image {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+}
+
+.principio-image-placeholder {
+  display: flex;
+  flex-direction: column;
+
+  justify-content: center;
+  align-items: center;
+
+  gap: 12px;
+
+  width: 100%;
+  height: 100%;
+
+  padding: 16px;
+
+  color: var(--cridec-green);
+
+  text-align: center;
+
+  > .bi {
+    font-size: 2rem;
+  }
+}
+
+/* ========================================
+   CONTENIDO
+   ======================================== */
+
+.principio-content {
+  grid-area: content;
+
+  min-width: 0;
+}
+
+.principio-title {
+margin: 0 0 12px;
+
+  color: var(--cridec-green);
+
+  font-family: 'Titulos', sans-serif;
+  font-size: 1.65rem;
+
+  &::after {
+    content: '';
+
+    display: block;
+
+    width: 42px;
+    height: 3px;
+
+    margin-top: 10px;
+
+    background: var(--cridec-gold);
+
+    border-radius: 10px;
+  }
+}
+
+.principio-text {
+  color: var(--cridec-text);
+
+  font-family: 'Parrafos', sans-serif;
+  font-size: 1.125rem;
+
+  line-height: 1.9;
+
+  text-align: justify;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+
+@media (max-width: 1199px) {
+  .principio-item {
+    gap: 20px;
+
+    padding: 18px;
+  }
+
+  .principio-text {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 991px) {
+  .principio-item,
+  .principio-item.principio-reverse {
+    grid-template-columns:
+      minmax(0, 1fr);
+
+    grid-template-areas:
+      "media"
+      "content";
+
+    gap: 16px;
+  }
+
+  .principio-item.principio-without-image {
+    grid-template-areas: "content";
+  }
+
+  .principio-media {
+    width: min(100%, 280px);
+
+    margin: 0 auto;
+  }
+
+  .principio-title {
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 575px) {
+  .principios-section {
+    width: calc(100% - 32px);
+
+    margin-top: 36px;
+  }
+
+  .principios-heading {
+    margin-bottom: 20px;
+  }
+
+  .principios-list {
+    gap: 14px;
+  }
+
+  .principio-item {
+    padding: 14px;
+
+    gap: 14px;
+  }
+
+  .principio-media {
+    max-width: 240px;
+  }
+
+  .principio-title {
+    margin-bottom: 12px;
+
+    font-size: 1.35rem;
+  }
+
+  .principio-text {
+    font-size: .95rem;
+
+    line-height: 1.85;
+
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .principio-image-link {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}

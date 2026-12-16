@@ -495,4 +495,303 @@ it('should emit a controlled historia error', async () => {
       'El servicio de contenidos presenta problemas temporales.',
   });
 });
+
+it('should query principios with the configured order', async () => {
+  getEntriesMock.mockReturnValue(
+    of({
+      items: [],
+    }),
+  );
+
+  await lastValueFrom(service.getPrincipios());
+
+  expect(getEntriesMock).toHaveBeenCalledExactlyOnceWith({
+    content_type: 'principios',
+    order: ['fields.orden', 'sys.id'],
+    include: 1,
+    limit: 100,
+  });
+});
+
+it('should map principio fields', async () => {
+  getEntriesMock.mockReturnValue(
+    of({
+      items: [
+        {
+          sys: {
+            id: 'principio-001',
+          },
+          fields: {
+            nombrePrincipio: 'Unidad',
+            contenidoPrincipio: 'Contenido de Unidad.',
+            orden: 1,
+          },
+        },
+      ],
+    }),
+  );
+
+  const state = await lastValueFrom(
+    service.getPrincipios(),
+  );
+
+  expect(state).toEqual({
+    status: 'success',
+    data: [
+      {
+        id: 'principio-001',
+        nombre: 'Unidad',
+        contenido: 'Contenido de Unidad.',
+        orden: 1,
+        imagen: null,
+      },
+    ],
+  });
+});
+
+it('should emit loading and empty principios states', async () => {
+  getEntriesMock.mockReturnValue(
+    of({
+      items: [],
+    }),
+  );
+
+  const states = await lastValueFrom(
+    service.getPrincipios().pipe(toArray()),
+  );
+
+  expect(states).toEqual([
+    {
+      status: 'loading',
+    },
+    {
+      status: 'empty',
+    },
+  ]);
+});
+
+it('should map a resolved principio image', async () => {
+  getEntriesMock.mockReturnValue(
+    of({
+      items: [
+        {
+          sys: {
+            id: 'principio-001',
+          },
+          fields: {
+            nombrePrincipio: 'Unidad',
+            contenidoPrincipio: 'Contenido.',
+            orden: 1,
+            imagenPrincipio: {
+              sys: {
+                id: 'imagen-unidad',
+              },
+              fields: {
+                title: 'Unidad',
+                description: 'Fotografía de Unidad',
+                file: {
+                  url: '//images.ctfassets.net/space/unidad.jpg',
+                  contentType: 'image/jpeg',
+                  details: {
+                    image: {
+                      width: 1600,
+                      height: 1200,
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      ],
+    }),
+  );
+
+  const state = await lastValueFrom(
+    service.getPrincipios(),
+  );
+
+  expect(state.status).toBe('success');
+
+  if (state.status === 'success') {
+    expect(state.data[0].imagen).toMatchObject({
+      id: 'imagen-unidad',
+      url: 'https://images.ctfassets.net/space/unidad.jpg',
+      contentType: 'image/jpeg',
+      ancho: 1600,
+      alto: 1200,
+    });
+  }
+});
+
+it('should handle unresolved principio images', async () => {
+  getEntriesMock.mockReturnValue(
+    of({
+      items: [
+        {
+          sys: {
+            id: 'principio-001',
+          },
+          fields: {
+            nombrePrincipio: 'Unidad',
+            contenidoPrincipio: 'Contenido.',
+            orden: 1,
+            imagenPrincipio: {
+              sys: {
+                type: 'Link',
+                linkType: 'Asset',
+                id: 'unresolved-image',
+              },
+            },
+          },
+        },
+      ],
+    }),
+  );
+
+  const state = await lastValueFrom(
+    service.getPrincipios(),
+  );
+
+  expect(state.status).toBe('success');
+
+  if (state.status === 'success') {
+    expect(state.data[0].imagen).toBeNull();
+  }
+});
+
+it('should reject non-image principio assets', async () => {
+  getEntriesMock.mockReturnValue(
+    of({
+      items: [
+        {
+          sys: {
+            id: 'principio-001',
+          },
+          fields: {
+            nombrePrincipio: 'Unidad',
+            contenidoPrincipio: 'Contenido.',
+            orden: 1,
+            imagenPrincipio: {
+              sys: {
+                id: 'documento-001',
+              },
+              fields: {
+                title: 'Documento',
+                file: {
+                  url: '//assets.ctfassets.net/space/documento.pdf',
+                  contentType: 'application/pdf',
+                },
+              },
+            },
+          },
+        },
+      ],
+    }),
+  );
+
+  const state = await lastValueFrom(
+    service.getPrincipios(),
+  );
+
+  expect(state.status).toBe('success');
+
+  if (state.status === 'success') {
+    expect(state.data[0].imagen).toBeNull();
+  }
+});
+
+it('should preserve principio content line breaks', async () => {
+  const contenido =
+    'Primer párrafo.\n\nSegundo párrafo.';
+
+  getEntriesMock.mockReturnValue(
+    of({
+      items: [
+        {
+          sys: {
+            id: 'principio-001',
+          },
+          fields: {
+            nombrePrincipio: 'Unidad',
+            contenidoPrincipio: contenido,
+            orden: 1,
+          },
+        },
+      ],
+    }),
+  );
+
+  const state = await lastValueFrom(
+    service.getPrincipios(),
+  );
+
+  expect(state.status).toBe('success');
+
+  if (state.status === 'success') {
+    expect(state.data[0].contenido).toBe(contenido);
+  }
+});
+
+it('should preserve the order returned by Contentful', async () => {
+  getEntriesMock.mockReturnValue(
+    of({
+      items: [
+        {
+          sys: {
+            id: 'principio-001',
+          },
+          fields: {
+            nombrePrincipio: 'Unidad',
+            contenidoPrincipio: 'Contenido.',
+            orden: 1,
+          },
+        },
+        {
+          sys: {
+            id: 'principio-002',
+          },
+          fields: {
+            nombrePrincipio: 'Territorio',
+            contenidoPrincipio: 'Contenido.',
+            orden: 2,
+          },
+        },
+      ],
+    }),
+  );
+
+  const state = await lastValueFrom(
+    service.getPrincipios(),
+  );
+
+  expect(state.status).toBe('success');
+
+  if (state.status === 'success') {
+    expect(
+      state.data.map((principio) => principio.nombre),
+    ).toEqual([
+      'Unidad',
+      'Territorio',
+    ]);
+  }
+});
+
+it('should emit a controlled principios error', async () => {
+  getEntriesMock.mockReturnValue(
+    throwError(() => ({
+      status: 503,
+    })),
+  );
+
+  const state = await lastValueFrom(
+    service.getPrincipios(),
+  );
+
+  expect(state).toEqual({
+    status: 'error',
+    message:
+      'El servicio de contenidos presenta problemas temporales.',
+  });
+});
 });

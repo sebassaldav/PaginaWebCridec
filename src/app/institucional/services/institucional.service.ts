@@ -1,5 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 
+import type { Entry } from 'contentful';
+
 import { map, Observable } from 'rxjs';
 
 import {
@@ -19,6 +21,7 @@ import {
 } from '../../shared/operators/request-state.operator';
 
 import {
+  mapContentfulAsset,
   mapContentfulAssets,
 } from '../../shared/utils/contentful-asset.mapper';
 
@@ -31,6 +34,11 @@ import type {
   Historia,
   HistoriaSkeleton,
 } from '../models/historia.model';
+
+import type {
+  Principio,
+  PrincipioSkeleton,
+} from '../models/principio.model';
 
 @Injectable({
   providedIn: 'root',
@@ -98,5 +106,54 @@ export class InstitucionalService {
           errorMessage: getContentfulErrorMessage,
         }),
       );
+  }
+
+  getPrincipios(): Observable<
+    RequestState<readonly Principio[]>
+  > {
+    return this.contentfulService
+      .getEntries<PrincipioSkeleton>({
+        content_type: 'principios',
+
+        order: ['fields.orden', 'sys.id'],
+
+        include: 1,
+
+        limit: 100,
+      })
+      .pipe(
+        map((response): readonly Principio[] =>
+          response.items.map((entry) =>
+            this.mapPrincipio(entry),
+          ),
+        ),
+
+        toRequestState({
+          isEmpty: (items) => items.length === 0,
+          errorMessage: getContentfulErrorMessage,
+        }),
+      );
+  }
+
+  private mapPrincipio(
+    entry: Entry<PrincipioSkeleton, undefined>,
+  ): Principio {
+    const imagen = mapContentfulAsset(
+      entry.fields.imagenPrincipio,
+    );
+
+    return {
+      id: entry.sys.id,
+
+      nombre: entry.fields.nombrePrincipio,
+
+      contenido: entry.fields.contenidoPrincipio,
+
+      orden: entry.fields.orden,
+
+      imagen: imagen?.contentType.startsWith('image/')
+        ? imagen
+        : null,
+    };
   }
 }

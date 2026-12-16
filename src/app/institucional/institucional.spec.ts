@@ -15,6 +15,7 @@ import { RequestState } from '../shared/models/request-state.model';
 import type { Historia } from './models/historia.model';
 
 import type { MediaAsset } from '../shared/models/media-asset.model';
+import type { Principio } from './models/principio.model';
 
 describe('Institucional', () => {
   let component: Institucional;
@@ -25,6 +26,7 @@ describe('Institucional', () => {
 
   const getMisionVisionMock = vi.fn();
   const getHistoriaMock = vi.fn();
+  const getPrincipiosMock = vi.fn();
 
   let historiaState$: BehaviorSubject<RequestState<Historia | null>>;
 
@@ -42,6 +44,40 @@ describe('Institucional', () => {
     ancho: 1200,
 
     alto: 800,
+  }));
+
+  let principiosState$: BehaviorSubject<RequestState<readonly Principio[]>>;
+
+  const principiosMock: readonly Principio[] = [
+    'Unidad',
+    'Territorio',
+    'Cultura',
+    'Autonomía',
+    'Espiritualidad',
+  ].map((nombre, index) => ({
+    id: `principio-${index + 1}`,
+
+    nombre,
+
+    contenido: `Contenido del principio ${nombre}.`,
+
+    orden: index + 1,
+
+    imagen: {
+      id: `imagen-principio-${index + 1}`,
+
+      url: `https://images.ctfassets.net/space/principio-${index + 1}.jpg`,
+
+      titulo: nombre,
+
+      descripcion: `Fotografía de ${nombre}`,
+
+      contentType: 'image/jpeg',
+
+      ancho: 1600,
+
+      alto: 1200,
+    },
   }));
 
   const mockContent: readonly MisionVision[] = [
@@ -62,6 +98,14 @@ describe('Institucional', () => {
   beforeEach(async () => {
     getMisionVisionMock.mockReset();
     getHistoriaMock.mockReset();
+    getPrincipiosMock.mockReset();
+
+    principiosState$ = new BehaviorSubject<RequestState<readonly Principio[]>>({
+      status: 'success',
+      data: principiosMock,
+    });
+
+    getPrincipiosMock.mockReturnValue(principiosState$.asObservable());
 
     historiaState$ = new BehaviorSubject<RequestState<Historia | null>>({
       status: 'success',
@@ -89,6 +133,7 @@ describe('Institucional', () => {
           useValue: {
             getMisionVision: getMisionVisionMock,
             getHistoria: getHistoriaMock,
+            getPrincipios: getPrincipiosMock,
           },
         },
       ],
@@ -334,109 +379,318 @@ describe('Institucional', () => {
   });
 
   it('should request historia only once', () => {
+    fixture.detectChanges();
+    fixture.detectChanges();
+
+    expect(getHistoriaMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('should render historia content', () => {
+    expect(root().querySelector('.historia-text')?.textContent).toContain('Historia del CRIDEC.');
+  });
+
+  it('should render historia without image columns', () => {
+    expect(root().querySelectorAll('.historia-gallery').length).toBe(0);
+
+    expect(
+      root().querySelector('.historia-layout')?.classList.contains('historia-with-images'),
+    ).toBe(false);
+  });
+
+  it('should distribute ten images into two groups', () => {
+    historiaState$.next({
+      status: 'success',
+      data: {
+        id: 'historia-001',
+        contenido: 'Historia del CRIDEC.',
+        imagenes: historiaImages,
+      },
+    });
+
+    fixture.detectChanges();
+
+    expect(root().querySelectorAll('.historia-gallery-left img').length).toBe(5);
+
+    expect(root().querySelectorAll('.historia-gallery-right img').length).toBe(5);
+  });
+
+  it('should distribute an odd number of images', () => {
+    const imagenes = historiaImages.slice(0, 9);
+
+    expect(component.getLeftImages(imagenes).length).toBe(5);
+
+    expect(component.getRightImages(imagenes).length).toBe(4);
+  });
+
+  it('should preserve the Contentful image order', () => {
+    expect(component.getLeftImages(historiaImages).map((imagen) => imagen.id)).toEqual([
+      'imagen-1',
+      'imagen-2',
+      'imagen-3',
+      'imagen-4',
+      'imagen-5',
+    ]);
+
+    expect(component.getRightImages(historiaImages).map((imagen) => imagen.id)).toEqual([
+      'imagen-6',
+      'imagen-7',
+      'imagen-8',
+      'imagen-9',
+      'imagen-10',
+    ]);
+  });
+
+  it('should open the original image in a new tab', () => {
+    historiaState$.next({
+      status: 'success',
+      data: {
+        id: 'historia-001',
+        contenido: 'Historia del CRIDEC.',
+        imagenes: historiaImages,
+      },
+    });
+
+    fixture.detectChanges();
+
+    const link = root().querySelector<HTMLAnchorElement>('.historia-image-link')!;
+
+    expect(link.getAttribute('href')).toBe(historiaImages[0].url);
+
+    expect(link.getAttribute('target')).toBe('_blank');
+
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+
+  it('should generate optimized image thumbnails', () => {
+    const url = new URL(component.getThumbnailUrl(historiaImages[0]));
+
+    expect(url.searchParams.get('w')).toBe('480');
+    expect(url.searchParams.get('q')).toBe('85');
+    expect(url.searchParams.get('fm')).toBe('webp');
+  });
+
+  it('should render accessible lazy-loaded images', () => {
+    historiaState$.next({
+      status: 'success',
+      data: {
+        id: 'historia-001',
+        contenido: 'Historia del CRIDEC.',
+        imagenes: historiaImages,
+      },
+    });
+
+    fixture.detectChanges();
+
+    const image = root().querySelector<HTMLImageElement>('.historia-image')!;
+
+    expect(image.getAttribute('loading')).toBe('lazy');
+
+    expect(image.getAttribute('decoding')).toBe('async');
+
+    expect(image.getAttribute('alt')).toBe(historiaImages[0].descripcion);
+  });
+
+  it('should display a fallback when a thumbnail fails', () => {
+    historiaState$.next({
+      status: 'success',
+      data: {
+        id: 'historia-001',
+        contenido: 'Historia del CRIDEC.',
+        imagenes: historiaImages,
+      },
+    });
+
+    fixture.detectChanges();
+
+    const image = root().querySelector<HTMLImageElement>('.historia-image')!;
+
+    image.dispatchEvent(new Event('error'));
+
+    fixture.detectChanges();
+
+    expect(root().querySelector('.historia-image-placeholder')).not.toBeNull();
+
+    expect(root().querySelector('.historia-image-link')).not.toBeNull();
+  });
+
+  it('should display the historia loading state', () => {
+    historiaState$.next({
+      status: 'loading',
+    });
+
+    fixture.detectChanges();
+
+    expect(root().querySelector('.historia-section')?.textContent).toContain(
+      'Cargando historia del CRIDEC',
+    );
+  });
+
+  it('should display the historia empty state', () => {
+    historiaState$.next({
+      status: 'empty',
+    });
+
+    fixture.detectChanges();
+
+    expect(root().querySelector('.historia-section')?.textContent).toContain(
+      'Actualmente no hay información',
+    );
+  });
+
+  it('should display historia errors independently', () => {
+    historiaState$.next({
+      status: 'error',
+      message: 'Error al consultar historia.',
+    });
+
+    fixture.detectChanges();
+
+    expect(root().querySelector('.historia-section')?.textContent).toContain(
+      'Error al consultar historia.',
+    );
+
+    expect(getButtons().length).toBe(2);
+  });
+
+  it('should retry historia without requesting mission again', () => {
+    historiaState$.next({
+      status: 'error',
+      message: 'Error temporal.',
+    });
+
+    fixture.detectChanges();
+
+    getHistoriaMock.mockReturnValue(
+      of({
+        status: 'success',
+        data: {
+          id: 'historia-001',
+          contenido: 'Historia recuperada.',
+          imagenes: [],
+        },
+      }),
+    );
+
+    const button = root().querySelector<HTMLButtonElement>('.historia-section .cms-retry-button')!;
+
+    button.click();
+
+    fixture.detectChanges();
+
+    expect(getHistoriaMock).toHaveBeenCalledTimes(2);
+
+    expect(getMisionVisionMock).toHaveBeenCalledTimes(1);
+
+    expect(root().querySelector('.historia-text')?.textContent).toContain('Historia recuperada.');
+  });
+
+  it('should render historia without interpreting HTML', () => {
+    const contenido = '<strong>Historia</strong>';
+
+    historiaState$.next({
+      status: 'success',
+      data: {
+        id: 'historia-001',
+        contenido,
+        imagenes: [],
+      },
+    });
+
+    fixture.detectChanges();
+
+    const text = root().querySelector('.historia-text')!;
+
+    expect(text.textContent).toContain(contenido);
+
+    expect(text.querySelector('strong')).toBeNull();
+  });
+
+  it('should request principios only once', () => {
   fixture.detectChanges();
   fixture.detectChanges();
 
-  expect(getHistoriaMock).toHaveBeenCalledTimes(1);
+  expect(getPrincipiosMock).toHaveBeenCalledTimes(1);
 });
 
-it('should render historia content', () => {
+it('should render five principios', () => {
   expect(
-    root().querySelector('.historia-text')?.textContent,
-  ).toContain('Historia del CRIDEC.');
+    root().querySelectorAll('.principio-item').length,
+  ).toBe(5);
 });
 
-it('should render historia without image columns', () => {
-  expect(
-    root().querySelectorAll('.historia-gallery').length,
-  ).toBe(0);
+it('should render principio names in order', () => {
+  const titles = Array.from(
+    root().querySelectorAll('.principio-title'),
+  ).map((element) => element.textContent?.trim());
 
-  expect(
-    root()
-      .querySelector('.historia-layout')
-      ?.classList.contains('historia-with-images'),
-  ).toBe(false);
+  expect(titles).toEqual([
+    'Unidad',
+    'Territorio',
+    'Cultura',
+    'Autonomía',
+    'Espiritualidad',
+  ]);
 });
 
-it('should distribute ten images into two groups', () => {
-  historiaState$.next({
+it('should alternate principio image positions', () => {
+  const items = Array.from(
+    root().querySelectorAll('.principio-item'),
+  );
+
+  expect(
+    items.map((item) =>
+      item.classList.contains('principio-reverse'),
+    ),
+  ).toEqual([
+    false,
+    true,
+    false,
+    true,
+    false,
+  ]);
+});
+
+it('should support additional principios dynamically', () => {
+  principiosState$.next({
     status: 'success',
-    data: {
-      id: 'historia-001',
-      contenido: 'Historia del CRIDEC.',
-      imagenes: historiaImages,
-    },
+    data: [
+      ...principiosMock,
+      {
+        id: 'principio-6',
+        nombre: 'Nuevo principio',
+        contenido: 'Nuevo contenido.',
+        orden: 6,
+        imagen: null,
+      },
+    ],
   });
 
   fixture.detectChanges();
 
-  expect(
-    root().querySelectorAll(
-      '.historia-gallery-left img',
-    ).length,
-  ).toBe(5);
+  const items = root().querySelectorAll(
+    '.principio-item',
+  );
+
+  expect(items.length).toBe(6);
 
   expect(
-    root().querySelectorAll(
-      '.historia-gallery-right img',
-    ).length,
-  ).toBe(5);
+    items[5].classList.contains('principio-reverse'),
+  ).toBe(true);
 });
 
-it('should distribute an odd number of images', () => {
-  const imagenes = historiaImages.slice(0, 9);
-
+it('should render principio descriptions', () => {
   expect(
-    component.getLeftImages(imagenes).length,
-  ).toBe(5);
-
-  expect(
-    component.getRightImages(imagenes).length,
-  ).toBe(4);
+    root().querySelector('.principio-text')?.textContent,
+  ).toContain('Contenido del principio Unidad.');
 });
 
-it('should preserve the Contentful image order', () => {
-  expect(
-    component.getLeftImages(historiaImages)
-      .map((imagen) => imagen.id),
-  ).toEqual([
-    'imagen-1',
-    'imagen-2',
-    'imagen-3',
-    'imagen-4',
-    'imagen-5',
-  ]);
-
-  expect(
-    component.getRightImages(historiaImages)
-      .map((imagen) => imagen.id),
-  ).toEqual([
-    'imagen-6',
-    'imagen-7',
-    'imagen-8',
-    'imagen-9',
-    'imagen-10',
-  ]);
-});
-
-it('should open the original image in a new tab', () => {
-  historiaState$.next({
-    status: 'success',
-    data: {
-      id: 'historia-001',
-      contenido: 'Historia del CRIDEC.',
-      imagenes: historiaImages,
-    },
-  });
-
-  fixture.detectChanges();
-
+it('should open original principio images in a new tab', () => {
   const link = root().querySelector<HTMLAnchorElement>(
-    '.historia-image-link',
+    '.principio-image-link',
   )!;
 
   expect(link.getAttribute('href'))
-    .toBe(historiaImages[0].url);
+    .toBe(principiosMock[0].imagen?.url);
 
   expect(link.getAttribute('target'))
     .toBe('_blank');
@@ -445,30 +699,21 @@ it('should open the original image in a new tab', () => {
     .toBe('noopener noreferrer');
 });
 
-it('should generate optimized image thumbnails', () => {
+it('should optimize principio image URLs', () => {
   const url = new URL(
-    component.getThumbnailUrl(historiaImages[0]),
+    component.getPrincipioImageUrl(
+      principiosMock[0].imagen!,
+    ),
   );
 
-  expect(url.searchParams.get('w')).toBe('480');
+  expect(url.searchParams.get('w')).toBe('800');
   expect(url.searchParams.get('q')).toBe('85');
   expect(url.searchParams.get('fm')).toBe('webp');
 });
 
-it('should render accessible lazy-loaded images', () => {
-  historiaState$.next({
-    status: 'success',
-    data: {
-      id: 'historia-001',
-      contenido: 'Historia del CRIDEC.',
-      imagenes: historiaImages,
-    },
-  });
-
-  fixture.detectChanges();
-
+it('should render accessible lazy-loaded principio images', () => {
   const image = root().querySelector<HTMLImageElement>(
-    '.historia-image',
+    '.principio-image',
   )!;
 
   expect(image.getAttribute('loading')).toBe('lazy');
@@ -476,23 +721,40 @@ it('should render accessible lazy-loaded images', () => {
   expect(image.getAttribute('decoding')).toBe('async');
 
   expect(image.getAttribute('alt'))
-    .toBe(historiaImages[0].descripcion);
+    .toBe('Fotografía de Unidad');
 });
 
-it('should display a fallback when a thumbnail fails', () => {
-  historiaState$.next({
+it('should render principio content without an image', () => {
+  principiosState$.next({
     status: 'success',
-    data: {
-      id: 'historia-001',
-      contenido: 'Historia del CRIDEC.',
-      imagenes: historiaImages,
-    },
+    data: [
+      {
+        ...principiosMock[0],
+        imagen: null,
+      },
+    ],
   });
 
   fixture.detectChanges();
 
+  expect(
+    root().querySelector(
+      '.principio-without-image',
+    ),
+  ).not.toBeNull();
+
+  expect(
+    root().querySelector('.principio-image'),
+  ).toBeNull();
+
+  expect(
+    root().querySelector('.principio-text')?.textContent,
+  ).toContain('Contenido del principio Unidad.');
+});
+
+it('should preserve the original link when a thumbnail fails', () => {
   const image = root().querySelector<HTMLImageElement>(
-    '.historia-image',
+    '.principio-image',
   )!;
 
   image.dispatchEvent(new Event('error'));
@@ -500,107 +762,98 @@ it('should display a fallback when a thumbnail fails', () => {
   fixture.detectChanges();
 
   expect(
-    root().querySelector('.historia-image-placeholder'),
+    root().querySelector(
+      '.principio-image-placeholder',
+    ),
   ).not.toBeNull();
 
-  expect(
-    root().querySelector('.historia-image-link'),
-  ).not.toBeNull();
+  const link = root().querySelector<HTMLAnchorElement>(
+    '.principio-image-link',
+  )!;
+
+  expect(link.getAttribute('href'))
+    .toBe(principiosMock[0].imagen?.url);
 });
 
-it('should display the historia loading state', () => {
-  historiaState$.next({
+it('should display the principios loading state', () => {
+  principiosState$.next({
     status: 'loading',
   });
 
   fixture.detectChanges();
 
   expect(
-    root().querySelector('.historia-section')?.textContent,
-  ).toContain('Cargando historia del CRIDEC');
+    root().querySelector('.principios-section')?.textContent,
+  ).toContain('Cargando principios del CRIDEC');
 });
 
-it('should display the historia empty state', () => {
-  historiaState$.next({
+it('should display the principios empty state', () => {
+  principiosState$.next({
     status: 'empty',
   });
 
   fixture.detectChanges();
 
   expect(
-    root().querySelector('.historia-section')?.textContent,
-  ).toContain('Actualmente no hay información');
+    root().querySelector('.principios-section')?.textContent,
+  ).toContain('Actualmente no hay principios publicados');
 });
 
-it('should display historia errors independently', () => {
-  historiaState$.next({
+it('should display principios errors independently', () => {
+  principiosState$.next({
     status: 'error',
-    message: 'Error al consultar historia.',
+    message: 'Error al consultar principios.',
   });
 
   fixture.detectChanges();
 
   expect(
-    root().querySelector('.historia-section')?.textContent,
-  ).toContain('Error al consultar historia.');
+    root().querySelector(
+      '.principios-section [role="alert"]',
+    )?.textContent,
+  ).toContain('Error al consultar principios.');
 
-  expect(getButtons().length).toBe(2);
+  expect(
+    root().querySelector('.historia-text'),
+  ).not.toBeNull();
+
+  expect(
+    root().querySelector('#accordion-mision-vision'),
+  ).not.toBeNull();
 });
 
-it('should retry historia without requesting mission again', () => {
-  historiaState$.next({
+it('should retry principios without reloading other sections', () => {
+  principiosState$.next({
     status: 'error',
     message: 'Error temporal.',
   });
 
   fixture.detectChanges();
 
-  getHistoriaMock.mockReturnValue(
+  getPrincipiosMock.mockReturnValue(
     of({
       status: 'success',
-      data: {
-        id: 'historia-001',
-        contenido: 'Historia recuperada.',
-        imagenes: [],
-      },
+      data: principiosMock,
     }),
   );
 
   const button = root().querySelector<HTMLButtonElement>(
-    '.historia-section .cms-retry-button',
+    '.principios-section .cms-retry-button',
   )!;
 
   button.click();
 
   fixture.detectChanges();
 
-  expect(getHistoriaMock).toHaveBeenCalledTimes(2);
+  expect(getPrincipiosMock).toHaveBeenCalledTimes(2);
+
+  expect(getHistoriaMock).toHaveBeenCalledTimes(1);
 
   expect(getMisionVisionMock).toHaveBeenCalledTimes(1);
 
   expect(
-    root().querySelector('.historia-text')?.textContent,
-  ).toContain('Historia recuperada.');
+    root().querySelectorAll('.principio-item').length,
+  ).toBe(5);
 });
 
-it('should render historia without interpreting HTML', () => {
-  const contenido = '<strong>Historia</strong>';
-
-  historiaState$.next({
-    status: 'success',
-    data: {
-      id: 'historia-001',
-      contenido,
-      imagenes: [],
-    },
-  });
-
-  fixture.detectChanges();
-
-  const text = root().querySelector('.historia-text')!;
-
-  expect(text.textContent).toContain(contenido);
-
-  expect(text.querySelector('strong')).toBeNull();
-});
 });
