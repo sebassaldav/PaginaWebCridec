@@ -63,122 +63,108 @@
 
 
     <!-- ==================== NOTICIAS ==================== -->
+
+    <!-- ==================== NOTICIAS ==================== -->
+
     <section class="news-section">
+
         <div class="container">
 
             <div class="section-header">
+
                 <span class="section-line"></span>
+
                 <h1>NOTICIAS</h1>
+
                 <span class="section-line"></span>
+
             </div>
+
+            @if (noticiasState$ | async; as state) {
+
+            @switch (state.status) {
+
+            @case ('loading') {
+
+            <div class="news-state" role="status" aria-live="polite">
+
+                <div class="spinner-border news-spinner" aria-hidden="true"></div>
+
+                <p>Cargando noticias...</p>
+
+            </div>
+
+            }
+
+            @case ('success') {
 
             <div class="row g-4">
 
-                <!-- Noticia 1 -->
+                @for (noticia of state.data; track noticia.id) {
+
                 <div class="col-lg-4 col-md-6">
-                    <article class="news-card">
 
-                        <div class="news-image">
-                            <img src="..." alt="Noticia CRIDEC">
-                            <span class="news-category">
-                                INSTITUCIONAL
-                            </span>
-                        </div>
+                    <app-noticia-card [noticia]="noticia" (leerNoticia)="abrirNoticia($event)" />
 
-                        <div class="news-body">
-                            <small>07 de mayo de 2026</small>
-
-                            <h3>
-                                Título de la noticia 1
-                            </h3>
-
-                            <p>
-                                Breve descripción de la noticia o información
-                                publicada por CRIDEC.
-                            </p>
-
-                            <a href="#" class="news-link">
-                                Leer noticia →
-                            </a>
-                        </div>
-
-                    </article>
                 </div>
 
-
-                <!-- Noticia 2 -->
-                <div class="col-lg-4 col-md-6">
-                    <article class="news-card">
-
-                        <div class="news-image">
-                            <img src="..." alt="Noticia CRIDEC">
-                            <span class="news-category category-territory">
-                                TERRITORIO
-                            </span>
-                        </div>
-
-                        <div class="news-body">
-                            <small>15 de mayo de 2026</small>
-
-                            <h3>
-                                Título de la noticia 2
-                            </h3>
-
-                            <p>
-                                Breve descripción de la noticia o información
-                                publicada por CRIDEC.
-                            </p>
-
-                            <a href="#" class="news-link">
-                                Leer noticia →
-                            </a>
-                        </div>
-
-                    </article>
-                </div>
-
-
-                <!-- Noticia 3 -->
-                <div class="col-lg-4 col-md-6">
-                    <article class="news-card">
-
-                        <div class="news-image">
-                            <img src="..." alt="Noticia CRIDEC">
-                            <span class="news-category category-culture">
-                                CULTURA
-                            </span>
-                        </div>
-
-                        <div class="news-body">
-                            <small>30 de mayo de 2026</small>
-
-                            <h3>
-                                Título de la noticia 3
-                            </h3>
-
-                            <p>
-                                Breve descripción de la noticia o información
-                                publicada por CRIDEC.
-                            </p>
-
-                            <a href="#" class="news-link">
-                                Leer noticia →
-                            </a>
-                        </div>
-
-                    </article>
-                </div>
+                }
 
             </div>
 
+            }
+
+            @case ('empty') {
+
+            <div class="news-state" role="status">
+
+                <i class="bi bi-newspaper" aria-hidden="true"></i>
+
+                <p>
+                    No hay noticias publicadas
+                    en este momento.
+                </p>
+
+            </div>
+
+            }
+
+            @case ('error') {
+
+            <div class="news-state news-state-error" role="alert">
+
+                <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+
+                <p>{{ state.message }}</p>
+
+                <button type="button" class="btn news-retry-button" (click)="retryNews()">
+
+                    <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+
+                    Reintentar
+
+                </button>
+
+            </div>
+
+            }
+
+            }
+
+            }
+
             <div class="news-more">
-                <a href="#" class="btn btn-outline-cridec">
+
+                <a routerLink="/noticias" class="btn btn-outline-cridec">
                     Ver todas las noticias
                 </a>
+
             </div>
 
         </div>
+
     </section>
+
 
 
     <!-- ==================== INFORMACIÓN DE INTERÉS ==================== -->

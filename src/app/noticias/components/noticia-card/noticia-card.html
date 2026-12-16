@@ -1,0 +1,80 @@
+
+<article class="news-card">
+
+  <div class="news-image">
+
+    @if (mostrarImagen()) {
+
+      @if (imagenUrl(); as url) {
+
+        <img
+          [src]="url"
+          [alt]="imagenAlt()"
+          loading="lazy"
+          decoding="async"
+          (error)="onImageError(url)"
+        />
+
+      }
+
+    } @else {
+
+      <div
+        class="news-image-placeholder"
+        role="img"
+        aria-label="Imagen no disponible"
+      >
+        <i
+          class="bi bi-image"
+          aria-hidden="true"
+        ></i>
+
+        <span>Imagen no disponible</span>
+      </div>
+
+    }
+
+    <span
+      class="news-category"
+      [class.category-territory]="
+        categoriaNormalizada() === 'territorio'
+      "
+      [class.category-culture]="
+        categoriaNormalizada() === 'cultura'
+      "
+    >
+      {{ noticia().categoria }}
+    </span>
+
+  </div>
+
+  <div class="news-body">
+
+    <small>
+      <time [attr.datetime]="noticia().fechaPublicacion">
+        {{ fechaFormateada() }}
+      </time>
+    </small>
+
+    <h3>
+      {{ noticia().titular }}
+    </h3>
+
+    <p>
+      {{ noticia().resumen }}
+    </p>
+
+    <button
+      type="button"
+      class="news-link"
+      [attr.aria-label]="'Leer noticia: ' + noticia().titular"
+      (click)="onLeerNoticia()"
+    >
+      Leer noticia
+
+      <span aria-hidden="true">→</span>
+    </button>
+
+  </div>
+
+</article>

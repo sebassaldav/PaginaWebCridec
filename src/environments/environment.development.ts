@@ -3,8 +3,8 @@ import { Environment } from './environment.model';
 export const environment: Environment = {
   production: false,
   contentful: {
-    spaceId: '',
-    accessToken: '',
+    spaceId: '0i5gqloer3q5',
+    accessToken: 'Cchnmy6X-rY0FDXKp031wE43GFucsm7mWRg1VUhTTl0',
     environmentId: 'master'
   }
 };

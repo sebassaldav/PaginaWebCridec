@@ -1,12 +1,71 @@
-import { Component } from '@angular/core';
-import { RouterModule } from '@angular/router';
+
+import { AsyncPipe } from '@angular/common';
+
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject
+} from '@angular/core';
+
+import {
+  Router,
+  RouterModule
+} from '@angular/router';
+
+import {
+  BehaviorSubject,
+  switchMap
+} from 'rxjs';
+
+import {
+  NoticiasService
+} from '../noticias/services/noticias.service';
+
+import {
+  NoticiaCard
+} from '../noticias/components/noticia-card/noticia-card';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterModule],
+  imports: [
+    RouterModule,
+    AsyncPipe,
+    NoticiaCard
+  ],
   templateUrl: './home.html',
   styleUrl: './home.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class Home {
 
+  private readonly noticiasService =
+    inject(NoticiasService);
+
+  private readonly router =
+    inject(Router);
+
+  private readonly reloadNews$ =
+    new BehaviorSubject<void>(undefined);
+
+  readonly noticiasState$ =
+    this.reloadNews$.pipe(
+
+      switchMap(() =>
+        this.noticiasService.getLatestNews()
+      )
+    );
+
+  retryNews(): void {
+
+    this.reloadNews$.next();
+  }
+
+  abrirNoticia(noticiaId: string): void {
+
+    void this.router.navigate(['/noticias'], {
+      queryParams: {
+        noticia: noticiaId
+      }
+    });
+  }
 }
