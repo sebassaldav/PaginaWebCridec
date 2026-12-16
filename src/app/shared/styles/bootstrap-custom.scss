@@ -1,0 +1,65 @@
+
+// =====================================================
+// BOOTSTRAP SELECTIVO - CRIDEC
+// Bootstrap 5.3.8
+//
+// Se incluyen únicamente los módulos necesarios
+// para el funcionamiento actual de la aplicación.
+// =====================================================
+
+// 1. Funciones de Bootstrap
+@import "bootstrap/scss/functions";
+
+// 2. Variables y configuración
+@import "bootstrap/scss/variables";
+@import "bootstrap/scss/variables-dark";
+
+// 3. Mapas y mixins
+@import "bootstrap/scss/maps";
+@import "bootstrap/scss/mixins";
+
+// 4. Configuración de utilidades
+@import "bootstrap/scss/utilities";
+
+// =====================================================
+// ESTILOS BASE
+// =====================================================
+
+@import "bootstrap/scss/root";
+@import "bootstrap/scss/reboot";
+@import "bootstrap/scss/type";
+@import "bootstrap/scss/images";
+
+// =====================================================
+// DISTRIBUCIÓN Y DISEÑO RESPONSIVE
+// =====================================================
+
+@import "bootstrap/scss/containers";
+@import "bootstrap/scss/grid";
+
+// =====================================================
+// COMPONENTES UTILIZADOS POR CRIDEC
+// =====================================================
+
+@import "bootstrap/scss/buttons";
+@import "bootstrap/scss/transitions";
+@import "bootstrap/scss/nav";
+@import "bootstrap/scss/navbar";
+@import "bootstrap/scss/card";
+@import "bootstrap/scss/accordion";
+@import "bootstrap/scss/alert";
+@import "bootstrap/scss/close";
+@import "bootstrap/scss/spinners";
+
+// =====================================================
+// HELPERS
+// =====================================================
+
+@import "bootstrap/scss/helpers";
+
+// =====================================================
+// GENERACIÓN DE UTILIDADES CSS
+// Debe permanecer al final del archivo.
+// =====================================================
+
+@import "bootstrap/scss/utilities/api";
