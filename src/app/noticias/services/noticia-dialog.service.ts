@@ -2,11 +2,11 @@
 import {
   inject,
   Injectable,
+  Injector,
   signal
 } from '@angular/core';
 
-import {
-  MatDialog,
+import type {
   MatDialogRef
 } from '@angular/material/dialog';
 
@@ -23,7 +23,7 @@ import type {
 })
 export class NoticiaDialogService {
 
-  private readonly dialog = inject(MatDialog);
+  private readonly injector = inject(Injector);
 
   private readonly opening = signal(false);
 
@@ -53,11 +53,17 @@ export class NoticiaDialogService {
 
     try {
 
-      const { NoticiaDetalle } = await import(
-        '../components/noticia-detalle/noticia-detalle'
-      );
+      const [
+        { MatDialog },
+        { NoticiaDetalle }
+      ] = await Promise.all([
+        import('@angular/material/dialog'),
+        import('../components/noticia-detalle/noticia-detalle')
+      ]);
 
-      const dialogRef = this.dialog.open<
+      const dialog = this.injector.get(MatDialog);
+
+      const dialogRef = dialog.open<
         NoticiaDetalle,
         NoticiaDialogData,
         void
@@ -89,9 +95,9 @@ export class NoticiaDialogService {
       dialogRef.afterClosed().subscribe(() => {
 
         if (this.activeDialog === dialogRef) {
-
           this.activeDialog = undefined;
         }
+
       });
 
     } catch (error: unknown) {
@@ -108,11 +114,13 @@ export class NoticiaDialogService {
     } finally {
 
       this.opening.set(false);
+
     }
   }
 
   clearError(): void {
 
     this.openError.set(null);
+
   }
 }
