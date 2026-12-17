@@ -1,17 +1,15 @@
-import { Component } from '@angular/core';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+
+import { Videoteca } from './components/videoteca/videoteca';
+
+import { Fototeca } from './components/fototeca/fototeca';
 
 @Component({
   selector: 'app-multimedia',
-  imports: [],
+  standalone: true,
+  imports: [Videoteca, Fototeca],
   templateUrl: './multimedia.html',
   styleUrl: './multimedia.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Multimedia {
-
-  constructor(private sanitizer: DomSanitizer){}
-
-  getSafeUrl(url: string): SafeResourceUrl {
-  return this.sanitizer.bypassSecurityTrustResourceUrl(url);
-  }
-}
+export class Multimedia {}
