@@ -1,49 +1,34 @@
+import { InformacionContactoService } from './shared/services/informacion-contacto.service';
 
-import {
-  ComponentFixture,
-  TestBed
-} from '@angular/core/testing';
+import { InformacionContacto } from './shared/models/informacion-contacto.model';
 
-import {
-  provideRouter
-} from '@angular/router';
+import { RequestState } from './shared/models/request-state.model';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import {
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi
-} from 'vitest';
+import { provideRouter } from '@angular/router';
 
-import {
-  defer,
-  of,
-  throwError
-} from 'rxjs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { defer, of, throwError } from 'rxjs';
 
 import { App } from './app';
 
-import {
-  ContentfulService
-} from './core/contentful/contentful.service';
+import { ContentfulService } from './core/contentful/contentful.service';
 
 describe('App', () => {
-
   let fixture: ComponentFixture<App>;
 
   const getEntriesMock = vi.fn();
 
   const requestMock = vi.fn();
 
-  const logoUrl =
-    'https://images.ctfassets.net/space/logo.png';
+  const logoUrl = 'https://images.ctfassets.net/space/logo.png';
 
   const asset = {
     sys: {
       id: 'logo-asset-1',
 
-      type: 'Asset'
+      type: 'Asset',
     },
 
     fields: {
@@ -52,8 +37,7 @@ describe('App', () => {
       description: 'Logo institucional',
 
       file: {
-        url:
-          '//images.ctfassets.net/space/logo.png',
+        url: '//images.ctfassets.net/space/logo.png',
 
         contentType: 'image/png',
 
@@ -63,44 +47,38 @@ describe('App', () => {
           image: {
             width: 800,
 
-            height: 400
-          }
-        }
-      }
-    }
+            height: 400,
+          },
+        },
+      },
+    },
   };
 
   const response = {
     items: [
       {
         sys: {
-          id: 'logo-entry-1'
+          id: 'logo-entry-1',
         },
 
         fields: {
-          logo: asset
-        }
-      }
+          logo: asset,
+        },
+      },
     ],
 
     total: 1,
 
     skip: 0,
 
-    limit: 1
+    limit: 1,
   };
 
-  function query<T extends HTMLElement>(
-    selector: string
-  ): T | null {
-
-    return (
-      fixture.nativeElement as HTMLElement
-    ).querySelector<T>(selector);
+  function query<T extends HTMLElement>(selector: string): T | null {
+    return (fixture.nativeElement as HTMLElement).querySelector<T>(selector);
   }
 
   async function createApp(): Promise<void> {
-
     fixture = TestBed.createComponent(App);
 
     fixture.detectChanges();
@@ -112,83 +90,83 @@ describe('App', () => {
 
   beforeEach(async () => {
 
-    getEntriesMock.mockReset();
+  getEntriesMock.mockReset();
 
-    requestMock.mockReset();
+  requestMock.mockReset();
 
-    getEntriesMock.mockReturnValue(
+  getEntriesMock.mockReturnValue(
+    defer(() => {
 
-      defer(() => {
+      requestMock();
 
-        requestMock();
+      return of(response);
 
-        return of(response);
-      })
+    })
+  );
 
-    );
-
-    TestBed.configureTestingModule({
-
-      imports: [
-        App
-      ],
-
-      providers: [
-        provideRouter([])
-      ]
-
-    });
-
-    TestBed.overrideProvider(
-      ContentfulService,
-      {
-        useValue: {
-          getEntries: getEntriesMock
-        }
-      }
-    );
-
-    await TestBed.compileComponents();
+  TestBed.configureTestingModule({
+    imports: [
+      App
+    ],
+    providers: [
+      provideRouter([])
+    ]
   });
 
+  // Mock de Contentful para las pruebas del logo.
+
+  TestBed.overrideProvider(
+    ContentfulService,
+    {
+      useValue: {
+        getEntries: getEntriesMock
+      }
+    }
+  );
+
+  // Mock independiente para la información de contacto.
+
+  TestBed.overrideProvider(
+    InformacionContactoService,
+    {
+      useValue: {
+        getInformacionContacto: () =>
+          of<RequestState<InformacionContacto | null>>({
+            status: 'empty'
+          })
+      }
+    }
+  );
+
+  await TestBed.compileComponents();
+
+});
   // ========================================
   // ESTRUCTURA GENERAL DE LA APLICACIÓN
   // ========================================
 
   it('should create the app', async () => {
-
     await createApp();
 
-    expect(
-      fixture.componentInstance
-    ).toBeTruthy();
+    expect(fixture.componentInstance).toBeTruthy();
   });
 
   it('should render the navbar', async () => {
-
     await createApp();
 
-    expect(
-      query('app-navbar')
-    ).not.toBeNull();
+    expect(query('app-navbar')).not.toBeNull();
   });
 
   it('should render the router outlet', async () => {
-
     await createApp();
 
-    expect(
-      query('router-outlet')
-    ).not.toBeNull();
+    expect(query('router-outlet')).not.toBeNull();
   });
 
   it('should render the footer', async () => {
-
     await createApp();
 
-    expect(
-      query('app-footer')
-    ).not.toBeNull();
+    expect(query('app-footer')).not.toBeNull();
   });
 
   // ========================================
@@ -196,47 +174,27 @@ describe('App', () => {
   // ========================================
 
   it('should render the institutional logo in both navbar and footer', async () => {
-
     await createApp();
 
-    expect(
-      query(
-        'app-navbar app-logo-institucional'
-      )
-    ).not.toBeNull();
+    expect(query('app-navbar app-logo-institucional')).not.toBeNull();
 
-    expect(
-      query(
-        'app-footer app-logo-institucional'
-      )
-    ).not.toBeNull();
+    expect(query('app-footer app-logo-institucional')).not.toBeNull();
   });
 
   it('should render the same optimized logo URL in navbar and footer', async () => {
-
     await createApp();
 
-    const navbarLogo =
-      query<HTMLImageElement>(
-        'app-navbar .institutional-logo'
-      );
+    const navbarLogo = query<HTMLImageElement>('app-navbar .institutional-logo');
 
-    const footerLogo =
-      query<HTMLImageElement>(
-        'app-footer .institutional-logo'
-      );
+    const footerLogo = query<HTMLImageElement>('app-footer .institutional-logo');
 
     expect(navbarLogo).not.toBeNull();
 
     expect(footerLogo).not.toBeNull();
 
-    expect(
-      navbarLogo?.getAttribute('src')
-    ).toBe(`${logoUrl}?w=360&h=240&q=95&fm=webp`);
+    expect(navbarLogo?.getAttribute('src')).toBe(`${logoUrl}?w=360&h=240&q=95&fm=webp`);
 
-    expect(
-      footerLogo?.getAttribute('src')
-    ).toBe(`${logoUrl}?w=360&h=240&q=95&fm=webp`);
+    expect(footerLogo?.getAttribute('src')).toBe(`${logoUrl}?w=360&h=240&q=95&fm=webp`);
   });
 
   // ========================================
@@ -244,29 +202,22 @@ describe('App', () => {
   // ========================================
 
   it('should query Contentful only once for the shared logo', async () => {
-
     await createApp();
 
-    expect(getEntriesMock)
-      .toHaveBeenCalledExactlyOnceWith({
-        content_type: 'logo',
+    expect(getEntriesMock).toHaveBeenCalledExactlyOnceWith({
+      content_type: 'logo',
 
-        order: [
-          '-sys.updatedAt',
-          'sys.id'
-        ],
+      order: ['-sys.updatedAt', 'sys.id'],
 
-        include: 1,
+      include: 1,
 
-        limit: 1
-      });
+      limit: 1,
+    });
 
-    expect(requestMock)
-      .toHaveBeenCalledTimes(1);
+    expect(requestMock).toHaveBeenCalledTimes(1);
   });
 
   it('should not repeat the Contentful request during change detection', async () => {
-
     await createApp();
 
     fixture.detectChanges();
@@ -275,11 +226,9 @@ describe('App', () => {
 
     await fixture.whenStable();
 
-    expect(getEntriesMock)
-      .toHaveBeenCalledTimes(1);
+    expect(getEntriesMock).toHaveBeenCalledTimes(1);
 
-    expect(requestMock)
-      .toHaveBeenCalledTimes(1);
+    expect(requestMock).toHaveBeenCalledTimes(1);
   });
 
   // ========================================
@@ -287,7 +236,6 @@ describe('App', () => {
   // ========================================
 
   it('should preserve the application layout when no logo exists', async () => {
-
     getEntriesMock.mockReturnValue(
       of({
         items: [],
@@ -296,93 +244,60 @@ describe('App', () => {
 
         skip: 0,
 
-        limit: 1
-      })
+        limit: 1,
+      }),
     );
 
     await createApp();
 
-    expect(
-      query('app-navbar')
-    ).not.toBeNull();
+    expect(query('app-navbar')).not.toBeNull();
 
-    expect(
-      query('router-outlet')
-    ).not.toBeNull();
+    expect(query('router-outlet')).not.toBeNull();
 
-    expect(
-      query('app-footer')
-    ).not.toBeNull();
+    expect(query('app-footer')).not.toBeNull();
 
-    expect(
-      query('app-navbar .institutional-logo')
-    ).toBeNull();
+    expect(query('app-navbar .institutional-logo')).toBeNull();
 
-    expect(
-      query('app-footer .institutional-logo')
-    ).toBeNull();
+    expect(query('app-footer .institutional-logo')).toBeNull();
   });
 
   it('should preserve the application layout when Contentful fails', async () => {
-
     getEntriesMock.mockReturnValue(
-
       throwError(() => ({
-        status: 503
-      }))
-
+        status: 503,
+      })),
     );
 
     await createApp();
 
-    expect(
-      fixture.componentInstance
-    ).toBeTruthy();
+    expect(fixture.componentInstance).toBeTruthy();
 
-    expect(
-      query('app-navbar')
-    ).not.toBeNull();
+    expect(query('app-navbar')).not.toBeNull();
 
-    expect(
-      query('router-outlet')
-    ).not.toBeNull();
+    expect(query('router-outlet')).not.toBeNull();
 
-    expect(
-      query('app-footer')
-    ).not.toBeNull();
+    expect(query('app-footer')).not.toBeNull();
 
-    expect(
-      query('app-navbar .institutional-logo')
-    ).toBeNull();
+    expect(query('app-navbar .institutional-logo')).toBeNull();
 
-    expect(
-      query('app-footer .institutional-logo')
-    ).toBeNull();
+    expect(query('app-footer .institutional-logo')).toBeNull();
   });
 
   it('should share the failed request without issuing duplicate requests', async () => {
-
     getEntriesMock.mockReturnValue(
-
       defer(() => {
-
         requestMock();
 
         return throwError(() => ({
-          status: 503
+          status: 503,
         }));
-
-      })
-
+      }),
     );
 
     await createApp();
 
-    expect(getEntriesMock)
-      .toHaveBeenCalledTimes(1);
+    expect(getEntriesMock).toHaveBeenCalledTimes(1);
 
-    expect(requestMock)
-      .toHaveBeenCalledTimes(1);
+    expect(requestMock).toHaveBeenCalledTimes(1);
   });
-
 });

@@ -91,38 +91,152 @@
                 <div class="col-md-3"></div>
             </div>
         </div>
-        <div class="col-md-4 col-sm-12 mt-5">
-            <h3>O contáctanos por los siguientes medios</h3>
-            <div class="row">
-                <h5>Dirección</h5>
-                <a
-                    href="https://www.google.com/maps/place/CRIDEC-+ACICAL/@5.4104944,-75.701819,17z/data=!3m1!4b1!4m6!3m5!1s0x8e4707f1838c8cd5:0x5d68b51c30b602ee!8m2!3d5.4104944!4d-75.701819!16s%2Fg%2F11n83g1rcc?entry=ttu&g_ep=EgoyMDI2MDMwMy4wIKXMDSoASAFQAw%3D%3D">
-                    Vía Riosucio - Bonafont, vereda el Edén
-                </a>
-            </div>
-            <br><br>
-            <div class="row">
-                <h5>Correos electrónicos</h5>
-                <ul>
-                    <li>crideccomunicaciones@gmail.com</li>
-                    <li>crideccaldas@gmail.com</li>
-                </ul>
-            </div>
-            <br><br>
-            <div class="row">
-                <h5>Teléfono de contacto</h5>
-                <span> 312 7227662 </span>
-            </div>
-            <br><br>
-            <div class="row">
-                <h5>Y redes sociales</h5>
-                <div class="social-row">
-                    <a href="https://www.facebook.com/share/1AP5gLwkJt/" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
-                    <a href="https://www.instagram.com/cridec_caldas" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
-                    <a href="https://youtube.com/@cridecconsejoregionalindig3315" target="_blank" rel="noopener" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
-                    <a href="https://x.com/CRIDEC_caldas" target="_blank" rel="noopener" aria-label="X"><i class="bi bi-twitter-x"></i></a>
+        <div class="col-md-4 col-sm-12 mt-5 informacion-contacto">
+
+            @if (contactoState$ | async; as state) {
+
+            @switch (state.status) {
+
+            @case ('loading') {
+
+            <div class="contacto-estado" role="status">
+
+                <div class="spinner-border spinner-border-sm" aria-hidden="true">
                 </div>
+
+                <p>Cargando información de contacto...</p>
+
             </div>
+
+            }
+
+            @case ('error') {
+
+            <div class="contacto-estado contacto-estado--error" role="alert">
+
+                <p>{{ state.message }}</p>
+
+                <p>
+                    Puedes intentar recargar la página.
+                </p>
+
+            </div>
+
+            }
+
+            @case ('empty') {
+
+            <p class="contacto-estado">
+                La información institucional de contacto
+                aún no está disponible.
+            </p>
+
+            }
+
+            @case ('success') {
+
+            @if (state.data; as contacto) {
+
+            <h2 class="contacto-nombre">
+                {{ contacto.nombreInstitucional }}
+            </h2>
+
+            <div class="contacto-dato">
+
+                <h3>Dirección</h3>
+
+                <p>{{ contacto.direccion }}</p>
+
+                @if (crearUrlGoogleMaps(contacto.ubicacion); as urlMapa) {
+
+                <a class="contacto-enlace" [href]="urlMapa" target="_blank" rel="noopener noreferrer">
+
+                    Ver ubicación en Google Maps
+
+                    <i class="bi bi-box-arrow-up-right" aria-hidden="true">
+                    </i>
+
+                </a>
+
+                }
+
+            </div>
+
+            <div class="contacto-dato">
+
+                <h3>Teléfono</h3>
+
+                @if (contacto.telefonoEnlace; as telefono) {
+
+                <a class="contacto-enlace" [href]="'tel:' + telefono">
+
+                    {{ contacto.telefono }}
+
+                </a>
+
+                } @else {
+
+                <p>{{ contacto.telefono }}</p>
+
+                }
+
+            </div>
+
+            @if (contacto.correosElectronicos.length > 0) {
+
+            <div class="contacto-dato">
+
+                <h3>Correo electrónico</h3>
+
+                @for (
+                correo of contacto.correosElectronicos;
+                track correo
+                ) {
+
+                <a class="contacto-enlace contacto-correo" [href]="crearEnlaceCorreo(correo)">
+
+                    {{ correo }}
+
+                </a>
+
+                }
+
+            </div>
+
+            }
+
+            @if (contacto.horarioAtencion; as horario) {
+
+            <div class="contacto-dato">
+
+                <h3>Horario de atención</h3>
+
+                <p class="cms-text">{{ horario }}</p>
+
+            </div>
+
+            }
+
+            @if (contacto.redesSociales.length > 0) {
+
+            <div class="contacto-dato">
+
+                <h3>Síguenos</h3>
+
+                <app-redes-sociales [redes]="contacto.redesSociales" variante="contacto" />
+
+            </div>
+
+            }
+
+            }
+
+            }
+
+            }
+
+            }
+
         </div>
     </div>
 </div>

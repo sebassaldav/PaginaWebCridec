@@ -155,3 +155,75 @@ input[type=number] {
     padding: 48px 12px;
   }
 }
+
+/* Información institucional dinámica */
+
+.informacion-contacto {
+  min-width: 0;
+}
+
+.contacto-nombre {
+  margin: 0 0 24px;
+
+  color: var(--cridec-green);
+
+  font-size: 1.35rem;
+  line-height: 1.5;
+}
+
+.contacto-dato {
+  margin-bottom: 22px;
+}
+
+.contacto-dato h3 {
+  margin: 0 0 8px;
+
+  color: var(--cridec-green);
+
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.contacto-dato p {
+  margin: 0 0 6px;
+
+  line-height: 1.7;
+
+  overflow-wrap: anywhere;
+}
+
+.contacto-enlace {
+  color: var(--cridec-green);
+
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  overflow-wrap: anywhere;
+}
+
+.contacto-enlace:hover {
+  color: var(--cridec-green-light);
+}
+
+.contacto-correo {
+  display: block;
+
+  margin-bottom: 6px;
+}
+
+.contacto-estado {
+  padding: 16px;
+
+  font-size: .9rem;
+  line-height: 1.6;
+}
+
+.contacto-estado--error {
+  color: var(--cridec-red);
+}
+
+.contacto-estado .spinner-border {
+  margin-bottom: 10px;
+
+  color: var(--cridec-green);
+}

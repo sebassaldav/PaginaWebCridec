@@ -3,31 +3,64 @@ import { Component, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { InformacionContactoService } from '../shared/services/informacion-contacto.service';
+
+import { RedesSociales } from '../shared/components/redes-sociales/redes-sociales';
+
+import { crearUrlGoogleMaps } from '../shared/utils/contacto.util';
 
 interface ContactoFormData {
   nombre: string;
   correo_electronico: string;
   telefono: string;
   asunto: string;
-  mensaje: string
+  mensaje: string;
 }
 
 @Component({
   selector: 'app-contacto',
-  imports: [ReactiveFormsModule, CommonModule, MatButtonModule, MatCardModule],
+  imports: [ReactiveFormsModule, CommonModule, MatButtonModule, MatCardModule, RedesSociales],
   templateUrl: './contacto.html',
   styleUrl: './contacto.scss',
 })
 export class Contacto {
-
   private readonly formBuilder = inject(FormBuilder);
 
+  private readonly informacionContactoService = inject(InformacionContactoService);
+
+  readonly contactoState$ = this.informacionContactoService.getInformacionContacto();
+
+  readonly crearUrlGoogleMaps = crearUrlGoogleMaps;
+
+  crearEnlaceCorreo(correo: string): string {
+    return `mailto:${encodeURIComponent(correo).replace(/%40/g, '@')}`;
+  }
+
   contactoForm: FormGroup = this.formBuilder.group({
-    nombre: ['', [Validators.required, Validators.minLength(3), Validators.pattern('^[a-zñA-ZÑ0-9 ]+')]],
-    correo_electronico: ['', [Validators.required, Validators.pattern('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}')]],
-    telefono: ['', [Validators.required, Validators.maxLength(10), Validators.pattern('^[0-9]{10}')]],
-    asunto: ['', [Validators.required, Validators.minLength(2), Validators.pattern('^[a-zA-Z0-9 ]+')]],
-    mensaje: ['', [Validators.required, Validators.minLength(10), Validators.pattern('^[a-zA-Z0-9  ñÑ,.ÚúéÉíÍóÓáÁ]+')]],
+    nombre: [
+      '',
+      [Validators.required, Validators.minLength(3), Validators.pattern('^[a-zñA-ZÑ0-9 ]+')],
+    ],
+    correo_electronico: [
+      '',
+      [Validators.required, Validators.pattern('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}')],
+    ],
+    telefono: [
+      '',
+      [Validators.required, Validators.maxLength(10), Validators.pattern('^[0-9]{10}')],
+    ],
+    asunto: [
+      '',
+      [Validators.required, Validators.minLength(2), Validators.pattern('^[a-zA-Z0-9 ]+')],
+    ],
+    mensaje: [
+      '',
+      [
+        Validators.required,
+        Validators.minLength(10),
+        Validators.pattern('^[a-zA-Z0-9  ñÑ,.ÚúéÉíÍóÓáÁ]+'),
+      ],
+    ],
   });
 
   onSubmit() {

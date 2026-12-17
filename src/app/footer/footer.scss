@@ -1,45 +1,58 @@
-
 .cridec-footer {
   margin-top: 0;
 }
 
 .footer-main {
   padding: 48px 0 36px;
+
   background: var(--cridec-green);
   color: var(--cridec-white);
 }
 
 .footer-grid {
   display: grid;
+
   grid-template-columns: 1.4fr 1fr 1fr;
+
   align-items: start;
+
   gap: 42px;
+
   text-align: center;
 }
 
 .footer-grid > div {
   display: flex;
+
   flex-direction: column;
   align-items: center;
+
   min-width: 0;
 }
 
 .footer-main h3,
 .footer-main h4 {
   margin: 0 0 14px;
+
   color: var(--cridec-gold);
+
   text-align: center;
 }
 
 .footer-main p {
   margin: 0 0 7px;
+
   color: rgba(255, 255, 255, .88);
+
   font-size: .9rem;
   text-align: center;
+
+  overflow-wrap: anywhere;
 }
 
 .footer-logo {
   display: flex;
+
   align-items: center;
   justify-content: center;
 
@@ -53,47 +66,44 @@
 
 .footer-tagline {
   color: var(--cridec-gold) !important;
+
   font-family: 'Especial', sans-serif !important;
 }
 
-.social-links {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 12px;
-}
+.footer-telefono a {
+  color: inherit;
 
-.social-links a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  width: 40px;
-  height: 40px;
-
-  border: 1px solid rgba(226, 178, 58, .65);
-  border-radius: 50%;
-
-  color: var(--cridec-white);
   text-decoration: none;
-
-  transition: .2s ease;
 }
 
-.social-links a:hover {
-  background: var(--cridec-gold);
-  color: var(--cridec-green);
+.footer-telefono a:hover {
+  color: var(--cridec-gold);
+
+  text-decoration: underline;
+}
+
+.footer-telefono a:focus-visible {
+  outline: 2px solid var(--cridec-gold);
+  outline-offset: 4px;
+}
+
+.footer-main .footer-estado {
+  font-size: .82rem;
+
+  opacity: .85;
 }
 
 .footer-bottom {
   padding: 14px 0;
+
   background: #0F4228;
 }
 
 .footer-bottom p {
   margin: 0;
+
   color: rgba(255, 255, 255, .75);
+
   text-align: center;
   font-size: .78rem;
 }
@@ -101,33 +111,31 @@
 /* Tablets */
 
 @media (max-width: 991px) {
+
   .footer-grid {
     gap: 24px;
   }
+
 }
 
 /* Dispositivos móviles */
 
 @media (max-width: 767px) {
+
   .footer-main {
     padding: 36px 0;
   }
 
   .footer-grid {
     grid-template-columns: 1fr;
+
     gap: 28px;
   }
 
   .footer-logo {
     width: 140px;
+
     --logo-max-height: 100px;
   }
-}
 
-/* Accesibilidad */
-
-@media (prefers-reduced-motion: reduce) {
-  .social-links a {
-    transition: none;
-  }
 }
