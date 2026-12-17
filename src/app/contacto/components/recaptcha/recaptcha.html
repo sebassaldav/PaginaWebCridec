@@ -1,0 +1,105 @@
+<div class="recaptcha-wrapper">
+
+  <p class="recaptcha-label">
+
+    Verificación de seguridad
+
+    <span
+      class="required-indicator"
+      aria-hidden="true">
+
+      *
+
+    </span>
+
+  </p>
+
+  <div
+    class="recaptcha-container"
+    #captchaContainer
+    [attr.aria-busy]="estado() === 'loading'">
+
+  </div>
+
+  @switch (estado()) {
+
+    @case ('loading') {
+
+      <div
+        class="recaptcha-status"
+        role="status">
+
+        Cargando verificación de seguridad...
+
+      </div>
+
+    }
+
+    @case ('ready') {
+
+      <p class="recaptcha-help">
+
+        Completa la verificación para enviar tu solicitud.
+
+      </p>
+
+    }
+
+    @case ('verified') {
+
+      <p
+        class="recaptcha-success"
+        role="status">
+
+        Verificación completada correctamente.
+
+      </p>
+
+    }
+
+    @case ('expired') {
+
+      <p
+        class="recaptcha-warning"
+        role="status">
+
+        La verificación ha expirado.
+        Complétala nuevamente.
+
+      </p>
+
+    }
+
+    @case ('error') {
+
+      <div
+        class="recaptcha-error"
+        role="alert">
+
+        <p>
+
+          {{ mensajeError() }}
+
+        </p>
+
+        <button
+          type="button"
+          class="recaptcha-retry"
+          (click)="reintentar()">
+
+          <i
+            class="bi bi-arrow-clockwise"
+            aria-hidden="true">
+          </i>
+
+          Reintentar
+
+        </button>
+
+      </div>
+
+    }
+
+  }
+
+</div>

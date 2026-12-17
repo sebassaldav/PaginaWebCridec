@@ -5,6 +5,15 @@ export const environment: Environment = {
   contentful: {
     spaceId: '',
     accessToken: '',
-    environmentId: 'master'
-  }
+    environmentId: 'master',
+  },
+  emailjs: {
+    serviceId: '',
+
+    templateId: '',
+
+    publicKey: '',
+
+    recaptchaSiteKey: '',
+  },
 };

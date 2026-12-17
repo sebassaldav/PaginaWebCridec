@@ -5,6 +5,12 @@ export const environment: Environment = {
   contentful: {
     spaceId: '0i5gqloer3q5',
     accessToken: 'Cchnmy6X-rY0FDXKp031wE43GFucsm7mWRg1VUhTTl0',
-    environmentId: 'master'
-  }
+    environmentId: 'master',
+  },
+  emailjs: {
+    serviceId: 'service_cridec',
+    templateId: 'template_cridec_contacto',
+    publicKey: 'REEMPLAZAR_CON_PUBLIC_KEY',
+    recaptchaSiteKey: 'REEMPLAZAR_CON_SITE_KEY',
+  },
 };
