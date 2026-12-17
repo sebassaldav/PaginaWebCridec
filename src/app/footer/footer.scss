@@ -1,6 +1,16 @@
+:host {
+  display: block;
+
+  min-width: 0;
+}
+
 .cridec-footer {
   margin-top: 0;
 }
+
+/* ========================================
+   CONTENIDO PRINCIPAL
+   ======================================== */
 
 .footer-main {
   padding: 48px 0 36px;
@@ -12,7 +22,10 @@
 .footer-grid {
   display: grid;
 
-  grid-template-columns: 1.4fr 1fr 1fr;
+  grid-template-columns:
+    minmax(0, 1.4fr)
+    minmax(0, 1fr)
+    minmax(0, 1fr);
 
   align-items: start;
 
@@ -40,15 +53,24 @@
 }
 
 .footer-main p {
+  max-width: 100%;
+
   margin: 0 0 7px;
 
   color: rgba(255, 255, 255, .88);
 
   font-size: .9rem;
+
+  line-height: 1.6;
+
   text-align: center;
 
   overflow-wrap: anywhere;
 }
+
+/* ========================================
+   IDENTIDAD INSTITUCIONAL
+   ======================================== */
 
 .footer-logo {
   display: flex;
@@ -64,11 +86,15 @@
   --logo-max-height: 120px;
 }
 
-.footer-tagline {
-  color: var(--cridec-gold) !important;
+.footer-main .footer-tagline {
+  color: var(--cridec-gold);
 
-  font-family: 'Especial', sans-serif !important;
+  font-family: 'Especial', sans-serif;
 }
+
+/* ========================================
+   INFORMACIÓN DE CONTACTO
+   ======================================== */
 
 .footer-telefono a {
   color: inherit;
@@ -93,6 +119,10 @@
   opacity: .85;
 }
 
+/* ========================================
+   CRÉDITOS INSTITUCIONALES
+   ======================================== */
+
 .footer-bottom {
   padding: 14px 0;
 
@@ -105,37 +135,99 @@
   color: rgba(255, 255, 255, .75);
 
   text-align: center;
+
   font-size: .78rem;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
 }
 
-/* Tablets */
+/* ========================================
+   TABLETAS
+   ======================================== */
 
 @media (max-width: 991px) {
+
+  .footer-main {
+    padding: 36px 0 30px;
+  }
 
   .footer-grid {
     gap: 24px;
   }
 
+  .footer-logo {
+    width: 140px;
+
+    --logo-max-height: 105px;
+  }
+
 }
 
-/* Dispositivos móviles */
+/* ========================================
+   TABLETAS VERTICALES
+   ======================================== */
+
+@media (min-width: 768px) and (max-width: 991px) {
+
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 30px 24px;
+  }
+
+  .footer-grid > div:first-child {
+    grid-column: 1 / -1;
+  }
+
+}
+
+/* ========================================
+   DISPOSITIVOS MÓVILES
+   ======================================== */
 
 @media (max-width: 767px) {
 
   .footer-main {
-    padding: 36px 0;
+    padding: 32px 0;
   }
 
   .footer-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
 
-    gap: 28px;
+    gap: 24px;
+  }
+
+  .footer-grid > div:not(:first-child) {
+    width: 100%;
+    max-width: 400px;
+
+    justify-self: center;
+
+    padding-top: 24px;
+
+    border-top: 1px solid rgba(255, 255, 255, .15);
   }
 
   .footer-logo {
-    width: 140px;
+    width: 120px;
 
-    --logo-max-height: 100px;
+    margin-bottom: 12px;
+
+    --logo-max-height: 90px;
+  }
+
+  .footer-main h3,
+  .footer-main h4 {
+    margin-bottom: 10px;
+  }
+
+  .footer-bottom {
+    padding: 12px 0;
+  }
+
+  .footer-bottom p {
+    font-size: .72rem;
   }
 
 }
