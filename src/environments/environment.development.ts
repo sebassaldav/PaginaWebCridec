@@ -10,7 +10,7 @@ export const environment: Environment = {
   emailjs: {
     serviceId: 'service_cridec',
     templateId: 'template_cridec_contacto',
-    publicKey: 'REEMPLAZAR_CON_PUBLIC_KEY',
-    recaptchaSiteKey: 'REEMPLAZAR_CON_SITE_KEY',
+    publicKey: 'exvQepWHI0DQoRT-e',
+    recaptchaSiteKey: '6LcEOUouAAAAAPjWiW-W3bEYHx_vuWW6ToYDvuHK',
   },
 };
