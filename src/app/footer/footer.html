@@ -1,33 +1,181 @@
 <footer class="cridec-footer">
+
   <div class="footer-main">
+
+    @let state = contactoState$ | async;
+
     <div class="container footer-grid">
+
+      <!-- Identidad institucional -->
+
       <div>
+
         <h3>CRIDEC</h3>
-        <p>Consejo Regional Indígena de Caldas</p>
-        <p class="footer-tagline">Tejiendo caminos de lucha y resistencia</p>
-      </div>
 
-      <div>
-        <h4>Contacto</h4>
-        <p>Vía Riosucio - Bonafont, vereda El Edén</p>
-        <p>312 722 7662</p>
-      </div>
-
-      <div>
-        <h4>Síguenos</h4>
-        <div class="social-links">
-          <a href="https://www.facebook.com/share/1AP5gLwkJt/" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
-          <a href="https://www.instagram.com/cridec_caldas" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
-          <a href="https://x.com/CRIDEC_caldas" target="_blank" rel="noopener" aria-label="X"><i class="bi bi-twitter-x"></i></a>
-          <a href="https://youtube.com/@cridecconsejoregionalindig3315" target="_blank" rel="noopener" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+        <div class="footer-logo">
+          <app-logo-institucional />
         </div>
+
+        @if (state && state.status === 'success') {
+
+          @if (state.data; as contacto) {
+
+            <p class="footer-nombre">
+              {{ contacto.nombreInstitucional }}
+            </p>
+
+          } @else {
+
+            <p class="footer-nombre">
+              Consejo Regional Indígena de Caldas
+            </p>
+
+          }
+
+        } @else {
+
+          <p class="footer-nombre">
+            Consejo Regional Indígena de Caldas
+          </p>
+
+        }
+
+        <p class="footer-tagline">
+          Tejiendo caminos de lucha y resistencia
+        </p>
+
       </div>
+
+      <!-- Información de contacto -->
+
+      <div>
+
+        <h4>Contacto</h4>
+
+        @if (state) {
+
+          @switch (state.status) {
+
+            @case ('loading') {
+
+              <p
+                class="footer-estado"
+                role="status">
+
+                Cargando información...
+
+              </p>
+
+            }
+
+            @case ('error') {
+
+              <p class="footer-estado">
+                Información temporalmente no disponible.
+              </p>
+
+            }
+
+            @case ('empty') {
+
+              <p class="footer-estado">
+                Información no disponible.
+              </p>
+
+            }
+
+            @case ('success') {
+
+              @if (state.data; as contacto) {
+
+                <p class="footer-direccion">
+                  {{ contacto.direccion }}
+                </p>
+
+                @if (contacto.telefonoEnlace; as telefono) {
+
+                  <p class="footer-telefono">
+
+                    <a [href]="'tel:' + telefono">
+
+                      {{ contacto.telefono }}
+
+                    </a>
+
+                  </p>
+
+                } @else {
+
+                  <p class="footer-telefono">
+                    {{ contacto.telefono }}
+                  </p>
+
+                }
+
+              } @else {
+
+                <p class="footer-estado">
+                  Información no disponible.
+                </p>
+
+              }
+
+            }
+
+          }
+
+        }
+
+      </div>
+
+      <!-- Redes sociales -->
+
+      <div>
+
+        <h4>Síguenos</h4>
+
+        @if (state && state.status === 'success') {
+
+          @if (state.data; as contacto) {
+
+            @if (contacto.redesSociales.length > 0) {
+
+              <app-redes-sociales
+                [redes]="contacto.redesSociales"
+                variante="footer"
+              />
+
+            } @else {
+
+              <p class="footer-estado">
+                Redes sociales no disponibles.
+              </p>
+
+            }
+
+          }
+
+        }
+
+      </div>
+
     </div>
+
   </div>
+
+  <!-- Créditos institucionales -->
 
   <div class="footer-bottom">
+
     <div class="container">
-      <p>&reg; Consejo Regional Indígena de Caldas CRIDEC | Desarrollado por: JSSV</p>
+
+      <p>
+        &reg; Consejo Regional Indígena de Caldas CRIDEC
+        | Desarrollado por: JSSV
+      </p>
+
     </div>
+
   </div>
+
 </footer>

@@ -1,4 +1,13 @@
+:host {
+  display: block;
+}
+
+/* ========================================
+   CONFIGURACIÓN GENERAL
+   ======================================== */
+
 .home-cridec {
+  padding: 0;
   background: var(--cridec-beige);
 }
 
@@ -12,275 +21,680 @@
   background: var(--cridec-beige);
 }
 
+/* ========================================
+   ENCABEZADOS DE LAS SECCIONES
+   ======================================== */
+
 .section-header {
   display: flex;
   align-items: center;
   justify-content: center;
+
   gap: 18px;
   margin-bottom: 42px;
-}
 
-.section-header h1 {
-  margin: 0;
-  color: var(--cridec-green);
-  font-size: 2rem;
-  letter-spacing: .5px;
-  text-shadow: none;
   text-align: center;
 }
 
+.section-header h1,
+.section-header h2 {
+  margin: 0;
+
+  color: var(--cridec-green);
+
+  font-size: 2rem;
+  letter-spacing: .5px;
+
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: none;
+}
+
 .section-line {
-  width: 55px;
+  flex: 0 0 55px;
+
   height: 3px;
+
   border-radius: 10px;
+
   background: var(--cridec-gold);
+}
+
+/* ========================================
+   DISTRIBUCIÓN DE LA PRESENTACIÓN
+   ======================================== */
+
+.presentation-layout {
+  display: grid;
+
+  grid-template-columns: minmax(0, 1fr);
+
+  align-items: stretch;
+
+  gap: 24px;
+
+  width: calc(100% - 32px);
+  max-width: 1800px;
+
+  margin: 0 auto;
+}
+
+/* Únicamente banner izquierdo */
+
+.presentation-layout.with-left-banner {
+  grid-template-columns:
+    minmax(0, 12fr) minmax(0, 88fr);
+}
+
+/* Únicamente banner derecho */
+
+.presentation-layout.with-right-banner {
+  grid-template-columns:
+    minmax(0, 88fr) minmax(0, 12fr);
+}
+
+/* Ambos banners */
+
+.presentation-layout.with-left-banner.with-right-banner {
+  grid-template-columns:
+    minmax(0, 12fr) minmax(0, 76fr) minmax(0, 12fr);
+}
+
+/* ========================================
+   BANNERS LATERALES
+   ======================================== */
+
+.presentation-banner {
+  position: relative;
+
+  width: 100%;
+  max-width: 220px;
+
+  min-width: 0;
+  min-height: 0;
+
+  align-self: stretch;
+  justify-self: center;
+
+  overflow: hidden;
+
+  border-radius: 8px;
+}
+
+.presentation-banner img {
+  position: absolute;
+
+  inset: 0;
+
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center;
+
+  border-radius: inherit;
+}
+
+/* ========================================
+   CONTENIDO CENTRAL
+   ======================================== */
+
+.presentation-main {
+  width: 100%;
+  max-width: 1400px;
+
+  min-width: 0;
+
+  justify-self: center;
+}
+
+.presentation-main .presentation-title {
+  margin: 0;
+
+  color: var(--cridec-green);
+
+  font-size: clamp(1.5rem, 2vw, 2rem);
+
+  letter-spacing: .5px;
+
+  text-align: center;
+  text-transform: uppercase;
 }
 
 .about-content {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
-  gap: 58px;
+
+  grid-template-columns:
+    minmax(0, 3fr) minmax(220px, 1fr);
+
+  gap: 32px;
+
   align-items: center;
 }
 
-.about-text p {
-  margin-bottom: 18px;
+.about-text {
+  min-width: 0;
+}
+
+.presentation-text {
   color: var(--cridec-text);
+
+  font-size: 1.125rem;
+
+  line-height: 1.9;
+
   text-align: justify;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
-.btn-cridec {
+/* ========================================
+   BOTÓN CONOCE MÁS SOBRE NOSOTROS
+   ======================================== */
+
+.presentation-action {
+  margin-top: 24px;
+}
+
+.presentation-action .btn-cridec {
   display: inline-flex;
+
   align-items: center;
+
   gap: 12px;
+
   margin-top: 8px;
+
   padding: 12px 22px;
+
   border: 2px solid var(--cridec-green);
   border-radius: 30px;
+
   background: var(--cridec-green);
+
   color: var(--cridec-white);
+
   font-weight: 700;
+
   text-decoration: none;
-  transition: .25s ease;
+
+  transition:
+    background-color .25s ease,
+    border-color .25s ease,
+    color .25s ease,
+    transform .25s ease;
 }
 
-.btn-cridec:hover {
+.presentation-action .btn-cridec:hover {
   border-color: var(--cridec-gold);
+
   background: var(--cridec-gold);
+
   color: var(--cridec-green);
+
   transform: translateY(-2px);
 }
 
+.presentation-action .btn-cridec:focus-visible {
+  outline: 3px solid var(--cridec-gold);
+  outline-offset: 4px;
+}
+
+/* ========================================
+   PANEL DE INDICADORES INSTITUCIONALES
+   ======================================== */
+
 .about-highlight {
-  padding: 22px 28px;
+  padding: 22px 24px;
+
   border-radius: 16px;
+
   background: var(--cridec-green);
-  box-shadow: 0 14px 34px rgba(22, 87, 53, .16);
+
+  box-shadow:
+    0 14px 34px rgba(22, 87, 53, .16);
 }
 
 .highlight-item {
-  padding: 18px 0;
+  padding: 22px 0;
+
   color: var(--cridec-white);
+
   text-align: center;
 }
 
 .highlight-item:not(:last-child) {
-  border-bottom: 1px solid rgba(255, 255, 255, .2);
+  border-bottom:
+    1px solid rgba(255, 255, 255, .2);
 }
 
 .highlight-item strong {
   display: block;
+
   color: var(--cridec-gold);
-  font-size: 2.4rem;
-  line-height: 1;
+
+  font-family: 'Titulos', sans-serif;
+
+  font-size: clamp(1.8rem, 2.5vw, 2.4rem);
+
+  line-height: 1.1;
+
+  overflow-wrap: anywhere;
 }
 
 .highlight-item span {
   display: block;
+
   margin-top: 7px;
+
+  color: var(--cridec-white);
+
   font-size: .9rem;
 }
+
+/* ========================================
+   SECCIÓN DE NOTICIAS
+   ======================================== */
 
 .news-section {
   background: var(--cridec-white);
 }
 
-.news-card {
-  height: 100%;
-  overflow: hidden;
-  border: 1px solid var(--cridec-border);
-  border-radius: 14px;
-  background: var(--cridec-white);
-  box-shadow: 0 7px 24px rgba(36, 51, 43, .07);
-  transition: transform .25s ease, box-shadow .25s ease;
-}
-
-.news-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 14px 32px rgba(36, 51, 43, .12);
-}
-
-.news-image {
-  position: relative;
-  height: 220px;
-  overflow: hidden;
-  background: var(--cridec-green);
-}
-
-.news-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform .4s ease;
-}
-
-.news-card:hover .news-image img {
-  transform: scale(1.04);
-}
-
-.news-category {
-  position: absolute;
-  bottom: 14px;
-  left: 14px;
-  padding: 6px 11px;
-  border-radius: 20px;
-  background: var(--cridec-green);
-  color: var(--cridec-white);
-  font-size: .68rem;
-  font-weight: 700;
-  letter-spacing: .4px;
-}
-
-.category-territory {
-  background: var(--cridec-green-light);
-}
-
-.category-culture {
-  background: var(--cridec-red);
-}
-
-.news-body {
-  padding: 24px;
-}
-
-.news-body small {
-  color: #6d756f;
-  font-size: .78rem;
-}
-
-.news-body h3 {
-  margin: 9px 0;
-  color: var(--cridec-green);
-  font-size: 1.2rem;
-}
-
-.news-body p {
-  color: var(--cridec-text);
-  font-size: .9rem;
-}
-
-.news-link {
-  color: var(--cridec-green);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.news-link:hover {
-  color: var(--cridec-red);
-}
-
 .news-more {
+  display: flex;
+
+  justify-content: center;
+
   margin-top: 38px;
-  text-align: center;
 }
 
 .btn-outline-cridec {
-  padding: 10px 23px;
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  padding: 12px 24px;
+
   border: 2px solid var(--cridec-green);
-  border-radius: 28px;
+  border-radius: 30px;
+
+  background: transparent;
+
   color: var(--cridec-green);
+
   font-weight: 700;
+
+  text-decoration: none;
+
+  transition:
+    background-color .25s ease,
+    color .25s ease,
+    border-color .25s ease;
 }
 
 .btn-outline-cridec:hover {
+  border-color: var(--cridec-green);
+
   background: var(--cridec-green);
+
   color: var(--cridec-white);
 }
+
+.btn-outline-cridec:focus-visible {
+  outline: 3px solid var(--cridec-gold);
+  outline-offset: 4px;
+}
+
+/*
+ * Los estilos de las tarjetas de noticias,
+ * categorías y estados de carga se encuentran
+ * en sus componentes y archivos compartidos.
+ *
+ * No deben duplicarse en este archivo.
+ */
+
+/* ========================================
+   INFORMACIÓN DE INTERÉS
+   ======================================== */
 
 .interest-section {
   background: var(--cridec-green);
 }
 
-.section-header-light h1 {
+.interest-section .section-header h1,
+.interest-section .section-header h2,
+.interest-section #interest-title {
   color: var(--cridec-white);
 }
 
-.interest-card {
-  height: 100%;
-  padding: 28px;
-  border-bottom: 5px solid var(--cridec-gold);
-  border-radius: 14px;
-  background: var(--cridec-white);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, .08);
+.interest-section .section-line {
+  background: var(--cridec-gold);
 }
+
+/* Tarjetas de información */
+
+.interest-card {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 18px;
+
+  width: 100%;
+  height: 100%;
+
+  padding: 28px;
+
+  border-top: 4px solid var(--cridec-gold);
+  border-radius: 14px;
+
+  background: var(--cridec-white);
+
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, .12);
+}
+
+.interest-link {
+  color: inherit;
+
+  text-decoration: none;
+
+  transition:
+    transform .25s ease,
+    box-shadow .25s ease;
+}
+
+.interest-link:hover {
+  color: inherit;
+
+  transform: translateY(-4px);
+
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, .18);
+}
+
+.interest-link:focus-visible {
+  outline: 3px solid var(--cridec-gold);
+  outline-offset: 4px;
+}
+
+/* Iconos */
 
 .interest-icon {
   display: flex;
+
   align-items: center;
   justify-content: center;
-  width: 54px;
-  height: 54px;
-  margin-bottom: 18px;
-  border-radius: 50%;
-  background: var(--cridec-green);
-  color: var(--cridec-gold);
-  font-size: 23px;
+
+  width: 58px;
+  height: 58px;
+
+  border-radius: 12px;
+
+  background: var(--cridec-beige);
+
+  font-size: 1.8rem;
 }
+
+/* Contenido de las tarjetas */
 
 .interest-card h3 {
+  margin: 0 0 12px;
+
   color: var(--cridec-green);
-  font-size: 1.15rem;
+
+  font-size: 1.25rem;
 }
 
-.interest-card a {
+.interest-card p {
+  margin: 0;
+
+  color: var(--cridec-text);
+
+  font-size: .95rem;
+
+  line-height: 1.7;
+}
+
+.interest-action {
+  display: block;
+
+  margin-top: auto;
+
+  padding-top: 12px;
+
   color: var(--cridec-green);
+
   font-weight: 700;
-  text-decoration: none;
+
+  transition: color .25s ease;
 }
 
-.interest-card a:hover {
-  color: var(--cridec-red);
+.interest-link:hover .interest-action {
+  color: var(--cridec-red, #a32e35);
 }
 
-@media (max-width: 991px) {
+/* ========================================
+   PORTÁTILES PEQUEÑOS
+   ======================================== */
+
+@media (max-width: 1199px) {
+
   .about-content {
-    grid-template-columns: 1fr;
-    gap: 38px;
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 28px;
   }
 
   .about-highlight {
-    max-width: 500px;
-    width: 100%;
-    margin: 0 auto;
+    display: grid;
+
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+
+    padding: 18px;
   }
+
+  .highlight-item {
+    padding: 12px 8px;
+  }
+
+  .highlight-item:not(:last-child) {
+    border-bottom: 0;
+
+    border-right:
+      1px solid rgba(255, 255, 255, .2);
+  }
+
 }
 
-@media (max-width: 576px) {
+/* ========================================
+   TABLETS Y CELULARES HORIZONTALES
+   ======================================== */
+
+@media (max-width: 991px) {
+
   .about-section,
   .news-section,
   .interest-section {
-    padding: 55px 15px;
+    padding: 60px 0;
+  }
+
+  .presentation-layout {
+    gap: 16px;
+  }
+
+  .presentation-layout.with-left-banner {
+    grid-template-columns:
+      minmax(0, 12fr)
+      minmax(0, 88fr);
+  }
+
+  .presentation-layout.with-right-banner {
+    grid-template-columns:
+      minmax(0, 88fr)
+      minmax(0, 12fr);
+  }
+
+  .presentation-layout.with-left-banner.with-right-banner {
+    grid-template-columns:
+      minmax(0, 12fr)
+      minmax(0, 76fr)
+      minmax(0, 12fr);
+  }
+
+  .presentation-banner {
+    max-width: 140px;
+  }
+
+  .presentation-text {
+    font-size: 1rem;
+
+    line-height: 1.8;
+  }
+
+  .presentation-action {
+    text-align: center;
+  }
+
+}
+
+/* ========================================
+   CELULARES
+   ======================================== */
+
+@media (max-width: 575px) {
+
+  .about-section {
+    padding: 28px 0;
+  }
+
+  .news-section,
+  .interest-section {
+    padding: 45px 0;
   }
 
   .section-header {
     gap: 10px;
+
+    margin-bottom: 24px;
   }
 
-  .section-header h1 {
+  .section-header h1,
+  .section-header h2 {
     font-size: 1.5rem;
   }
 
   .section-line {
-    width: 28px;
+    flex-basis: 28px;
   }
+
+  .presentation-layout,
+  .presentation-layout.with-left-banner,
+  .presentation-layout.with-right-banner,
+  .presentation-layout.with-left-banner.with-right-banner {
+    grid-template-columns: minmax(0, 1fr);
+
+    width: calc(100% - 24px);
+
+    gap: 20px;
+  }
+
+  .presentation-text {
+    font-size: 1rem;
+
+    line-height: 1.8;
+
+    text-align: left;
+  }
+
+  .presentation-action {
+    text-align: center;
+  }
+
+  .presentation-action .btn-cridec {
+    justify-content: center;
+
+    max-width: 100%;
+
+    padding: 12px 18px;
+
+    font-size: .9rem;
+  }
+
+  .about-highlight {
+    grid-template-columns: minmax(0, 1fr);
+
+    width: 100%;
+    max-width: 400px;
+
+    margin: 0 auto;
+  }
+
+  .highlight-item {
+    padding: 18px 0;
+  }
+
+  .highlight-item:not(:last-child) {
+    border-right: 0;
+
+    border-bottom:
+      1px solid rgba(255, 255, 255, .2);
+  }
+
+  .presentation-banner {
+    display: none;
+  }
+
+  .interest-card {
+    padding: 22px;
+  }
+
+  .news-more {
+    margin-top: 28px;
+  }
+
+}
+
+/* ========================================
+   ACCESIBILIDAD - MOVIMIENTO REDUCIDO
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .presentation-action .btn-cridec,
+  .btn-outline-cridec,
+  .interest-link,
+  .interest-action {
+    transition: none;
+  }
+
+  .presentation-action .btn-cridec:hover,
+  .interest-link:hover {
+    transform: none;
+  }
+
+}
+
+/* ========================================
+   CELULARES EN ORIENTACIÓN VERTICAL
+   ======================================== */
+
+@media (max-width: 767px) and (orientation: portrait) {
+
+  .presentation-layout,
+  .presentation-layout.with-left-banner,
+  .presentation-layout.with-right-banner,
+  .presentation-layout.with-left-banner.with-right-banner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .presentation-banner {
+    display: none;
+  }
+
 }

@@ -1,4 +1,10 @@
 @use '@angular/material' as mat;
+@use './app/shared/styles/news-category';
+@use './app/shared/styles/news-states';
+@use './app/shared/styles/news-section';
+@use './app/shared/styles/bootstrap-icons';
+@use 'app/shared/styles/consejeria-tooltip';
+
 
 $cridec-green: #165735;
 $cridec-green-light: #2E7D32;
@@ -11,14 +17,12 @@ $cridec-border: #E4E0D7;
 
 html {
   height: 100%;
-  @include mat.theme((
-    color: (
-      primary: mat.$azure-palette,
-      tertiary: mat.$blue-palette,
-    ),
-    typography: Roboto,
-    density: 0,
-  ));
+  @include mat.theme((color: (primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    ));
 }
 
 @font-face {
@@ -165,4 +169,73 @@ a {
   .section-heading::after {
     width: 28px;
   }
+}
+
+/* Contenido textual administrado desde Contentful */
+
+.cms-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+
+/* ========================================
+   AJUSTES GENERALES DE ACCESIBILIDAD
+   Y ADAPTACIÓN RESPONSIVE
+   ======================================== */
+
+.section-heading::before,
+.section-heading::after {
+  flex-shrink: 0;
+}
+
+.section-heading h1,
+.section-heading h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.btn-cridec {
+  max-width: 100%;
+  text-align: center;
+}
+
+.btn-cridec:focus-visible {
+  outline: 3px solid var(--cridec-gold);
+  outline-offset: 4px;
+}
+
+@media (max-width: 575px) {
+
+  .section-heading {
+    gap: 10px;
+    margin-bottom: 26px;
+  }
+
+  .section-heading h1,
+  .section-heading h2 {
+    font-size: clamp(1.35rem, 5vw, 1.75rem);
+  }
+
+  .section-heading::before,
+  .section-heading::after {
+    width: 20px;
+  }
+
+  .page-section {
+    padding: 36px 0;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .btn-cridec {
+    transition: none;
+  }
+
+  .btn-cridec:hover {
+    transform: none;
+  }
+
 }

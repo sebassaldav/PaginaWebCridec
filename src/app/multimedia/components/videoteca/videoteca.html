@@ -1,0 +1,159 @@
+<section class="videoteca-section" aria-labelledby="videoteca-heading">
+
+    <header class="section-header">
+
+        <h2 id="videoteca-heading">
+            Videoteca
+        </h2>
+
+        <p>
+            Conoce los contenidos audiovisuales del CRIDEC.
+        </p>
+
+    </header>
+
+    @if (videosState$ | async; as state) {
+
+    @switch (state.status) {
+
+    @case ('loading') {
+
+    <div class="cms-state" role="status">
+
+        <div class="spinner-border" aria-hidden="true">
+        </div>
+
+        <p>Cargando videos...</p>
+
+    </div>
+
+    }
+
+    @case ('success') {
+
+    @if (videoSeleccionado(); as video) {
+
+    <article class="video-principal">
+
+        @if (playerUrl(); as url) {
+
+        <iframe class="video-player" [src]="url" [title]="video.titulo"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
+        </iframe>
+
+        }
+
+        <div class="video-information">
+
+            <h3>{{ video.titulo }}</h3>
+
+            @if (video.descripcion) {
+
+            <p class="cms-text">
+                {{ video.descripcion }}
+            </p>
+
+            }
+
+            <a class="youtube-link" [href]="video.urlOriginal" target="_blank" rel="noopener noreferrer">
+
+                <i class="bi bi-youtube" aria-hidden="true">
+                </i>
+
+                Ver en YouTube
+
+            </a>
+
+        </div>
+
+    </article>
+
+    }
+
+    <div class="video-selector">
+
+        <h3>Videos recientes</h3>
+
+        <div class="video-grid">
+
+            @for (video of state.data; track video.id) {
+
+            <button type="button" class="video-option" [class.selected]="videoSeleccionado()?.id === video.id"
+                [attr.aria-pressed]="videoSeleccionado()?.id === video.id"
+                [attr.aria-label]="'Reproducir: ' + video.titulo" (click)="seleccionarVideo(video)">
+
+                <div class="video-thumbnail">
+
+                    @if (getThumbnailUrl(video); as url) {
+
+                    <img [src]="url" alt="" width="320" height="180" loading="lazy" decoding="async"
+                        (error)="onThumbnailError(url)" />
+
+                    } @else {
+
+                    <div class="thumbnail-placeholder">
+
+                        <i class="bi bi-youtube" aria-hidden="true">
+                        </i>
+
+                    </div>
+
+                    }
+
+                    <span class="play-overlay" aria-hidden="true">
+
+                        ▶
+
+                    </span>
+
+                </div>
+
+                <span class="video-title">
+                    {{ video.titulo }}
+                </span>
+
+            </button>
+
+            }
+
+        </div>
+
+    </div>
+
+    }
+
+    @case ('empty') {
+
+    <div class="cms-state" role="status">
+
+        <i class="bi bi-youtube" aria-hidden="true">
+        </i>
+
+        <p>No hay videos disponibles actualmente.</p>
+
+    </div>
+
+    }
+
+    @case ('error') {
+
+    <div class="cms-state cms-state-error" role="alert">
+
+        <p>{{ state.message }}</p>
+
+        <button type="button" class="retry-button" (click)="retry()">
+
+            Reintentar
+
+        </button>
+
+    </div>
+
+    }
+
+    }
+
+    }
+
+</section>

@@ -1,0 +1,223 @@
+:host {
+    display: block;
+}
+
+.section-header {
+    margin-bottom: 25px;
+
+    h2 {
+        margin-bottom: 8px;
+        color: var(--cridec-green);
+    }
+
+    h2::after {
+        content: '';
+        display: block;
+        width: 45px;
+        height: 3px;
+        margin-top: 9px;
+        background: var(--cridec-gold);
+        border-radius: 10px;
+    }
+
+    p {
+        margin: 0;
+        line-height: 1.7;
+    }
+}
+
+.video-player {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: 14px;
+    background: #111;
+    box-shadow: 0 10px 28px rgba(36, 51, 43, .14);
+}
+
+.video-information {
+    margin-top: 22px;
+
+    h3 {
+        margin-bottom: 12px;
+        color: var(--cridec-green);
+        font-size: 1.4rem;
+    }
+
+    p {
+        margin-bottom: 14px;
+    }
+}
+
+.youtube-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--cridec-green);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.video-selector {
+    margin-top: 30px;
+
+    h3 {
+        margin-bottom: 18px;
+        color: var(--cridec-green);
+        font-size: 1.25rem;
+    }
+}
+
+.video-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.video-option {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    padding: 6px;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    background: var(--cridec-white);
+    color: var(--cridec-green);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .2s ease;
+
+    &:hover,
+    &.selected {
+        border-color: var(--cridec-gold);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--cridec-green);
+        outline-offset: 3px;
+    }
+}
+
+.video-thumbnail {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #222;
+
+    img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.thumbnail-placeholder {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    color: white;
+    font-size: 2rem;
+}
+
+.play-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 28px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, .75);
+    color: white;
+    font-size: .85rem;
+}
+
+.video-title {
+    padding: 2px 4px 6px;
+    font-size: .85rem;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.cms-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    min-height: 180px;
+    padding: 24px;
+    border: 1px solid rgba(25, 85, 55, .15);
+    border-radius: 14px;
+    background: var(--cridec-white);
+    color: var(--cridec-green);
+    text-align: center;
+
+    p {
+        margin: 0;
+    }
+
+    >i {
+        font-size: 2rem;
+    }
+}
+
+.cms-state-error {
+    border-left: 4px solid var(--cridec-gold);
+}
+
+.retry-button {
+    padding: 8px 20px;
+    border: 2px solid var(--cridec-green);
+    border-radius: 24px;
+    background: transparent;
+    color: var(--cridec-green);
+    font-weight: 600;
+
+    &:hover {
+        background: var(--cridec-green);
+        color: white;
+    }
+}
+
+@media (max-width: 991px) {
+    .video-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767px) {
+    .video-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .video-information h3 {
+        font-size: 1.15rem;
+    }
+}
+
+@media (max-width: 359px) {
+    .video-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .video-option {
+        transition: none;
+    }
+}

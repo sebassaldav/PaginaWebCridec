@@ -1,0 +1,56 @@
+// Iconos de Bootstrap utilizados por CRIDEC.
+// Se utilizan los SVG originales de bootstrap-icons
+// para evitar cargar la fuente completa de iconos.
+
+$bootstrap-icons: (
+  'arrow-clockwise',
+  'box-arrow-up-right',
+  'calendar3',
+  'exclamation-circle',
+  'facebook',
+  'file-earmark',
+  'image',
+  'info-circle',
+  'instagram',
+  'newspaper',
+  'twitter-x',
+  'x-lg',
+  'youtube'
+);
+
+// Comportamiento base compartido por los iconos.
+
+.bi::before {
+  content: '';
+  display: inline-block;
+
+  width: 1em;
+  height: 1em;
+
+  vertical-align: -.125em;
+
+  background-color: currentColor;
+
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+
+  -webkit-mask-position: center;
+  mask-position: center;
+
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+// Generación exclusiva de los iconos utilizados.
+
+@each $icon in $bootstrap-icons {
+  .bi-#{$icon}::before {
+    -webkit-mask-image: url(
+      'bootstrap-icons/icons/#{$icon}.svg'
+    );
+
+    mask-image: url(
+      'bootstrap-icons/icons/#{$icon}.svg'
+    );
+  }
+}

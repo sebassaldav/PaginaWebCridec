@@ -1,131 +1,453 @@
+<section id="historia" class="historia-section" aria-labelledby="historia-heading">
+    @if (historiaState$ | async; as state) {
+
+    @switch (state.status) {
+
+    @case ('loading') {
+
+    <h3 id="historia-heading" class="historia-heading">
+        Historia
+    </h3>
+
+    <div class="cms-state" role="status">
+
+        <div class="spinner-border cms-spinner" aria-hidden="true"></div>
+
+        <p class="mb-0">
+            Cargando historia del CRIDEC...
+        </p>
+
+    </div>
+    }
+
+    @case ('success') {
+
+    @if (state.data; as historia) {
+
+    <div class="historia-layout" [class.historia-with-images]="
+                            historia.imagenes.length > 0
+                        ">
+
+        <article class="historia-content">
+
+            <h3 id="historia-heading" class="historia-heading">
+                Historia
+            </h3>
+
+            <div class="historia-text cms-text">{{ historia.contenido }}</div>
+
+        </article>
+
+        @if (historia.imagenes.length > 0) {
+
+        <div class="historia-gallery historia-gallery-left" role="group" aria-label="Fotografías históricas">
+
+            @for (
+            imagen of getLeftImages(historia.imagenes);
+            track $index
+            ) {
+
+            <a class="historia-image-link" [href]="imagen.url" target="_blank" rel="noopener noreferrer"
+                [attr.aria-label]="
+                                            'Abrir imagen original en una nueva pestaña: '
+                                            + getImageAlt(imagen)
+                                        ">
+
+                @if (
+                !hasImageError(
+                getThumbnailUrl(imagen)
+                )
+                ) {
+
+                <img class="historia-image" [src]="getThumbnailUrl(imagen)" [alt]="getImageAlt(imagen)" loading="lazy"
+                    decoding="async" (error)="onImageError(
+                                                    getThumbnailUrl(imagen)
+                                                )" />
+
+                } @else {
+
+                <span class="historia-image-placeholder">
+
+                    <i class="bi bi-image" aria-hidden="true"></i>
+
+                    Ver imagen original
+
+                </span>
+
+                }
+
+            </a>
+
+            }
+
+        </div>
+
+        @if (
+        getRightImages(historia.imagenes).length > 0
+        ) {
+
+        <div class="historia-gallery historia-gallery-right" role="group" aria-label="Más fotografías históricas">
+
+            @for (
+            imagen of getRightImages(historia.imagenes);
+            track $index
+            ) {
+
+            <a class="historia-image-link" [href]="imagen.url" target="_blank" rel="noopener noreferrer"
+                [attr.aria-label]="
+                                                'Abrir imagen original en una nueva pestaña: '
+                                                + getImageAlt(imagen)
+                                            ">
+
+                @if (
+                !hasImageError(
+                getThumbnailUrl(imagen)
+                )
+                ) {
+
+                <img class="historia-image" [src]="getThumbnailUrl(imagen)" [alt]="getImageAlt(imagen)" loading="lazy"
+                    decoding="async" (error)="onImageError(
+                                                        getThumbnailUrl(imagen)
+                                                    )" />
+
+                } @else {
+
+                <span class="historia-image-placeholder">
+
+                    <i class="bi bi-image" aria-hidden="true"></i>
+
+                    Ver imagen original
+
+                </span>
+
+                }
+
+            </a>
+
+            }
+
+        </div>
+
+        }
+
+        }
+
+    </div>
+
+    }
+
+    }
+
+    @case ('empty') {
+
+    <h3 id="historia-heading" class="historia-heading">
+        Historia
+    </h3>
+
+    <div class="cms-state" role="status">
+
+        <i class="bi bi-info-circle" aria-hidden="true"></i>
+
+        <p class="mb-0">
+            Actualmente no hay información
+            histórica publicada.
+        </p>
+
+    </div>
+
+    }
+
+    @case ('error') {
+
+    <h3 id="historia-heading" class="historia-heading">
+        Historia
+    </h3>
+
+    <div class="cms-state cms-state-error" role="alert">
+
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+
+        <p class="mb-0">
+            {{ state.message }}
+        </p>
+
+        <button type="button" class="btn cms-retry-button" (click)="retryHistoria()">
+
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+
+            Reintentar
+
+        </button>
+
+    </div>
+
+    }
+
+    }
+
+    }
+</section>
+
 <div class="container-fluid">
     <div class="row">
         <div class="col-md-1"></div>
         <div class="col-md-10 col-sm-12">
             <div class="row">
-                <h3 style="margin-top: 20px;">Historia</h3>
-                <p>
-                    El Consejo Regional Indígena de Caldas en 1985, después de dividirse en el Consejo Regional Indígena
-                    del
-                    Occidente Colombiano -CRIDOC- que se fundó en 1981 y acogía también los departamentos de Risaralda y
-                    Antioquia. Nuestra organización tiene las bases en la época de los 60s donde los Mayores, hombres y
-                    mujeres se unieron a los diferentes sectores sociales, especialmente a los Campesinos y
-                    trabajadores,
-                    para alzar la bandera de lucha por la tierra y los Cabildos y se remonta a las raíces milenarias de
-                    lucha de nuestro pueblo.
-                    El pueblo Embera Chamí de Caldas hace parte de la gran Nación Embera que está conformada por los
-                    pueblos
-                    Chamí, Eyabida, Dóbida, Óibida y Eperara Siapidara. La mayoría de nuestra población se concentra en
-                    el
-                    municipio de Riosucio, en los resguardos conformados en la época de la colonia: Nuestra Señora
-                    Candelaria de La Montaña, San Lorenzo, Cañamomo Lomaprieta y Escopetera Pirza. De estos Resguardos
-                    migraron numerosas familias a municipios cercanos conformando en el siglo XX otras comunidades como
-                    lo
-                    son: La Soledad (Filadelfia) con población proveniente de La Montaña y Cañamomo), Cauromá y La Trina
-                    (Supía) con indígenas de San Lorenzo, Damasco (Neira) con indígenas de Escopetera Pirza, y Cartama
-                    (Marmato) por indígenas de los cuatro resguardos primigenios.
-                    En este mismo siglo migraron indígenas de la región del Chamí o gran Resguardo Chamí, dando lugar a
-                    nuevas comunidades como: La Albania (San José y Risaralda, Caldas), Totumal (Belalcázar), Ambacheke
-                    La
-                    Plata (Palestina), Dachijoma (Anserma), El Palmar (Filadelfia), Bakurukar - Raíces (Viterbo) y Dachi
-                    Drua (San José). Estas comunidades indígenas se consideran con más alto grado de vulnerabilidad
-                    debido a
-                    que la permanencia del Jaibanismo y la lengua emberá (Embera Bedea) y el trabajo asalariado en las
-                    fincas les ha generado una fuerte oleada de discriminación, abandono estatal manifiesto en pobreza
-                    extrema y asimilación cultural.
-                </p>
-            </div>
-            <div class="row">
-                <h2 style="margin-top: 20px;">MISIÓN Y VISIÓN</h2>
-                <div class="accordion" id="accordionExample">
-                    <div class="accordion-item">
-                        <h2 class="accordion-header" id="headingOne">
-                            <button class="accordion-button" type="button" data-bs-toggle="collapse"
-                                data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                                Misión
-                            </button>
-                        </h2>
-                        <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne"
-                            data-bs-parent="#accordionExample">
-                            <div class="accordion-body">
-                                El Consejo Regional Indígena de Caldas – CRIDEC- es una organización que orienta y
-                                acompaña
-                                el desarrollo y aplicación de mandatos políticas y acciones en los territorios indígenas
-                                de
-                                su jurisdicción, basados en los principios organizativos de la Unidad, el Territorio, la
-                                Cultura, la Autonomía y la Espiritualidad, buscando el fortalecimiento organizativo y
-                                comunitario en todas las dimensiones de los Planes de vida, la ley de origen, el Derecho
-                                Mayor y el Derecho Propio.
-                            </div>
-                        </div>
+
+                <h2 style="margin-top: 20px;">
+                    MISIÓN Y VISIÓN
+                </h2>
+
+                @if (misionVisionState$ | async; as state) {
+
+                @switch (state.status) {
+
+                @case ('loading') {
+
+                <div class="cms-state" role="status">
+
+                    <div class="spinner-border cms-spinner" aria-hidden="true">
                     </div>
+
+                    <p class="mb-0">
+                        Cargando información institucional...
+                    </p>
+
+                </div>
+                }
+
+                @case ('success') {
+
+                <div class="accordion" id="accordion-mision-vision">
+
+                    @for (item of state.data; track item.id) {
+
+                    @let firstId = state.data[0].id;
+
+                    @let expanded =
+                    isExpanded(item.id, firstId);
+
                     <div class="accordion-item">
-                        <h2 class="accordion-header" id="headingTwo">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                                Visión
+
+                        <h3 class="accordion-header">
+
+                            <button class="accordion-button" type="button" [id]="'mv-heading-' + item.id"
+                                [class.collapsed]="!expanded" [attr.aria-expanded]="expanded" [attr.aria-controls]="
+                                        'mv-panel-' + item.id
+                                    " (click)="togglePanel(
+                                        item.id,
+                                        firstId
+                                    )">
+
+                                {{ item.tipo }}
+
                             </button>
-                        </h2>
-                        <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo"
-                            data-bs-parent="#accordionExample">
-                            <div class="accordion-body">
-                                En el 2030 el Consejo Regional Indígena de Caldas – CRIDEC- mantendrá y potenciará la
-                                capacidad de incidencia en la formulación e implementación de políticas y acciones de
-                                reivindicación de derechos colectivos a nivel departamental, nacional e internacional;
-                                contribuirá en la defensa territorial, el fortalecimiento político – organizativo, los
-                                usos
-                                y costumbres para defender la vida, la dignidad y el buen vivir de los Cabildos del
-                                departamento.
+
+                        </h3>
+
+                        <div class="accordion-collapse collapse" [id]="'mv-panel-' + item.id" [class.show]="expanded"
+                            [attr.aria-labelledby]="
+                                    'mv-heading-' + item.id
+                                " role="region">
+
+                            <div class="accordion-body cms-text">
+                                {{ item.contenido }}
                             </div>
+
                         </div>
+
                     </div>
+                    }
+
                 </div>
-            </div>
-            <div class="row">
-                <h2 style="margin-top: 20px;">PRINCIPIOS</h2>
-                <div class="col-md-1"></div>
-                <div class="col-md-2">
-                    <h5>Unidad</h5>
-                    <p>
-                        Es concebirse como pueblo; pensar y tomar decisiones en conjunto; ser capaces de dialogar y
-                        concertar; tener aspiraciones comunes y realizar acciones colectivas que apunten a la
-                        construcción y consolidación de la integridad étnica y cultural.
+                }
+
+                @case ('empty') {
+
+                <div class="cms-state" role="status">
+
+                    <i class="bi bi-info-circle" aria-hidden="true">
+                    </i>
+
+                    <p class="mb-0">
+                        No hay información institucional
+                        disponible en este momento.
                     </p>
+
                 </div>
-                <div class="col-md-2">
-                    <h5>Territorio</h5>
-                    <p>
-                        Concebido como el espacio físico y espiritual, integral, vital y sagrado para la pervivencia y
-                        armonía del ser de los pueblos y a naturaleza, el cual estamos llamados a defender y respetar a
-                        través de la lucha y la resistencia.
+                }
+
+                @case ('error') {
+
+                <div class="cms-state cms-state-error" role="alert">
+
+                    <i class="bi bi-exclamation-circle" aria-hidden="true">
+                    </i>
+
+                    <p class="mb-0">
+                        {{ state.message }}
                     </p>
+
+                    <button type="button" class="btn cms-retry-button" (click)="retry()">
+
+                        <i class="bi bi-arrow-clockwise" aria-hidden="true">
+                        </i>
+
+                        Reintentar
+
+                    </button>
+
                 </div>
-                <div class="col-md-2">
-                    <h5>Cultura</h5>
-                    <p>
-                        Es todo lo relacionado con nuestra identidad, cosmovisión, cosmogonía, usos y costumbres
-                        tradicionales y ancestrales de cada comunidad indígena.
-                    </p>
-                </div>
-                <div class="col-md-2">
-                    <h5>Autonomía</h5>
-                    <p>
-                        Es el fortalecimiento del gobierno propio para ejercer la autodeterminación con la capacidad de
-                        tomar decisiones, planificar, legislar y aplicar justicia de conformidad con las orientaciones
-                        de la comunidad, definiendo nuestras prioridades para el desarrollo de los planes de vida.
-                    </p>
-                </div>
-                <div class="col-md-2">
-                    <h5>Espiritualidad</h5>
-                    <p>
-                        Es la conexión con la madre naturaleza, el cosmos, el universo, los espíritus sagrados, como
-                        formas de protección, armonía, equilibrio y la permanencia de nuestros territorios ancestrales a
-                        través del tiempo.
-                    </p>
-                </div>
-                <div class="col-md-1"></div>
+                }
+                }
+                }
+
             </div>
         </div>
         <div class="col-md-1"></div>
     </div>
 </div>
+<section class="principios-section" aria-labelledby="principios-heading">
+
+    <h2 id="principios-heading" class="principios-heading">
+        PRINCIPIOS
+    </h2>
+
+    @if (principiosState$ | async; as state) {
+
+    @switch (state.status) {
+
+    @case ('loading') {
+
+    <div class="cms-state" role="status">
+
+        <div class="spinner-border cms-spinner" aria-hidden="true"></div>
+
+        <p class="mb-0">
+            Cargando principios del CRIDEC...
+        </p>
+
+    </div>
+
+    }
+
+    @case ('success') {
+
+    <div class="principios-list">
+
+        @for (
+        principio of state.data;
+        track principio.id;
+        let odd = $odd
+        ) {
+
+        <article class="principio-item" [class.principio-reverse]="odd" [class.principio-without-image]="
+                                !principio.imagen
+                            " [attr.aria-labelledby]="
+                                'principio-heading-' + principio.id
+                            ">
+
+            @if (principio.imagen; as imagen) {
+
+            @let imageUrl =
+            getPrincipioImageUrl(imagen);
+
+            <figure class="principio-media">
+
+                <a class="principio-image-link" [href]="imagen.url" target="_blank" rel="noopener noreferrer"
+                    [attr.aria-label]="
+                                            'Abrir fotografía de '
+                                            + principio.nombre
+                                            + ' en una nueva pestaña'
+                                        ">
+
+                    @if (
+                    !hasPrincipioImageError(imageUrl)
+                    ) {
+
+                    <img class="principio-image" [src]="imageUrl" [alt]="getPrincipioImageAlt(
+                                                    imagen,
+                                                    principio.nombre
+                                                )" loading="lazy" decoding="async" (error)="onPrincipioImageError(
+                                                    imageUrl
+                                                )" />
+
+                    } @else {
+
+                    <span class="principio-image-placeholder">
+
+                        <i class="bi bi-image" aria-hidden="true"></i>
+
+                        Ver fotografía original
+
+                    </span>
+
+                    }
+
+                </a>
+
+            </figure>
+
+            }
+
+            <div class="principio-content">
+
+                <h3 class="principio-title" [id]="
+                                        'principio-heading-' + principio.id
+                                    ">
+                    {{ principio.nombre }}
+                </h3>
+
+                <div class="principio-text cms-text">{{ principio.contenido }}</div>
+
+            </div>
+
+        </article>
+
+        }
+
+    </div>
+
+    }
+
+    @case ('empty') {
+
+    <div class="cms-state" role="status">
+
+        <i class="bi bi-info-circle" aria-hidden="true"></i>
+
+        <p class="mb-0">
+            Actualmente no hay principios publicados.
+        </p>
+
+    </div>
+
+    }
+
+    @case ('error') {
+
+    <div class="cms-state cms-state-error" role="alert">
+
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+
+        <p class="mb-0">
+            {{ state.message }}
+        </p>
+
+        <button type="button" class="btn cms-retry-button" (click)="retryPrincipios()">
+
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+
+            Reintentar
+
+        </button>
+
+    </div>
+
+    }
+
+    }
+
+    }
+
+</section>

@@ -1,1 +1,96 @@
-<p>pronunciamientos works!</p>
+<section class="pronunciamientos-section">
+    <div class="container">
+
+        <header class="section-header">
+            <span class="section-line"></span>
+
+            <h1>PRONUNCIAMIENTOS</h1>
+
+            <span class="section-line"></span>
+        </header>
+
+        @if (isOpeningDialog()) {
+        <div class="alert alert-light" role="status">
+            <div class="spinner-border spinner-border-sm" aria-hidden="true"></div>
+
+            Abriendo pronunciamiento...
+        </div>
+        }
+
+        @if (dialogError(); as error) {
+        <div class="alert alert-warning d-flex align-items-center justify-content-between gap-2" role="alert">
+            <span>{{ error }}</span>
+
+            <button type="button" class="btn-close" aria-label="Cerrar mensaje" (click)="clearDialogError()"></button>
+        </div>
+        }
+
+        @if (pronunciamientosState$ | async; as state) {
+
+        @switch (state.status) {
+
+        @case ('loading') {
+        <div class="cms-state" role="status">
+            <div class="spinner-border" aria-hidden="true"></div>
+
+            <p>Cargando pronunciamientos...</p>
+        </div>
+        }
+
+        @case ('success') {
+        <ul class="pronunciamientos-list">
+
+            @for (
+            pronunciamiento of state.data;
+            track pronunciamiento.id
+            ) {
+            <li class="pronunciamiento-card">
+
+                <div class="pronunciamiento-icon" aria-hidden="true">
+                    <i class="bi bi-file-earmark"></i>
+                </div>
+
+                <h2 class="pronunciamiento-nombre">
+                    {{ pronunciamiento.nombre }}
+                </h2>
+
+                <button type="button" class="pronunciamiento-button" [disabled]="isOpeningDialog()" [attr.aria-label]="
+                    'Ver pronunciamiento: ' + pronunciamiento.nombre
+                  " aria-haspopup="dialog" (click)="abrirPronunciamiento(pronunciamiento.id)">
+                    Ver
+                </button>
+
+            </li>
+            }
+
+        </ul>
+        }
+
+        @case ('empty') {
+        <div class="cms-state" role="status">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+
+            <p>
+                Actualmente no hay pronunciamientos publicados.
+            </p>
+        </div>
+        }
+
+        @case ('error') {
+        <div class="cms-state cms-state-error" role="alert">
+            <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+
+            <p>{{ state.message }}</p>
+
+            <button type="button" class="retry-button" (click)="retry()">
+                Reintentar
+            </button>
+        </div>
+        }
+
+        }
+
+        }
+
+    </div>
+</section>

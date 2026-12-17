@@ -1,0 +1,251 @@
+<section class="formulario-contacto">
+
+  <header class="formulario-encabezado">
+
+    <h2>Envíanos tu solicitud</h2>
+
+    <p>
+      Completa los siguientes campos para comunicarte
+      con nosotros.
+    </p>
+
+    <p class="formulario-obligatorios">
+      Los campos marcados con * son obligatorios.
+    </p>
+
+  </header>
+
+  <form
+    [formGroup]="formulario"
+    (ngSubmit)="enviar()"
+    [attr.aria-busy]="estado() === 'sending'"
+    novalidate>
+
+    <div class="formulario-grid">
+
+      <mat-form-field
+        appearance="outline"
+        class="campo-completo">
+
+        <mat-label>Nombre completo</mat-label>
+
+        <input
+          matInput
+          type="text"
+          formControlName="nombreCompleto"
+          autocomplete="name"
+          [maxlength]="limites.nombreCompleto.max"
+          required>
+
+        <mat-error>
+          {{ obtenerError('nombreCompleto') }}
+        </mat-error>
+
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+
+        <mat-label>Correo electrónico</mat-label>
+
+        <input
+          matInput
+          type="email"
+          formControlName="correoElectronico"
+          autocomplete="email"
+          [maxlength]="limites.correoElectronico.max"
+          required>
+
+        <mat-error>
+          {{ obtenerError('correoElectronico') }}
+        </mat-error>
+
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+
+        <mat-label>Teléfono (opcional)</mat-label>
+
+        <input
+          matInput
+          type="tel"
+          formControlName="telefono"
+          autocomplete="tel"
+          [maxlength]="limites.telefono.max">
+
+        <mat-error>
+          {{ obtenerError('telefono') }}
+        </mat-error>
+
+      </mat-form-field>
+
+      <mat-form-field
+        appearance="outline"
+        class="campo-completo">
+
+        <mat-label>Asunto</mat-label>
+
+        <input
+          matInput
+          type="text"
+          formControlName="asunto"
+          [maxlength]="limites.asunto.max"
+          required>
+
+        <mat-error>
+          {{ obtenerError('asunto') }}
+        </mat-error>
+
+      </mat-form-field>
+
+      <mat-form-field
+        appearance="outline"
+        class="campo-completo">
+
+        <mat-label>Mensaje</mat-label>
+
+        <textarea
+          matInput
+          formControlName="mensaje"
+          rows="7"
+          [maxlength]="limites.mensaje.max"
+          required>
+        </textarea>
+
+        <mat-hint align="end">
+
+          {{ formulario.controls.mensaje.value.length }}
+          /
+          {{ limites.mensaje.max }}
+
+        </mat-hint>
+
+        <mat-error>
+          {{ obtenerError('mensaje') }}
+        </mat-error>
+
+      </mat-form-field>
+
+    </div>
+
+    <div
+      class="campo-honeypot"
+      hidden
+      aria-hidden="true">
+
+      <label for="contacto-sitio-web">
+        Sitio web
+      </label>
+
+      <input
+        id="contacto-sitio-web"
+        type="text"
+        formControlName="sitioWeb"
+        autocomplete="off"
+        tabindex="-1">
+
+    </div>
+
+    <div class="formulario-consentimiento">
+
+      <mat-checkbox
+        formControlName="aceptaTratamientoDatos">
+
+        Autorizo el tratamiento de mis datos personales
+        para gestionar y responder esta solicitud.
+
+      </mat-checkbox>
+
+      @if (
+        intentoEnvio() &&
+        formulario.controls.aceptaTratamientoDatos.invalid
+      ) {
+
+        <p
+          class="formulario-error-campo"
+          role="alert">
+
+          Debes aceptar el tratamiento de datos personales.
+
+        </p>
+
+      }
+
+    </div>
+
+    <div class="formulario-captcha">
+
+      <app-recaptcha
+        (tokenChange)="actualizarCaptcha($event)"/>
+
+      @if (
+        intentoEnvio() &&
+        !captchaToken() &&
+        estado() === 'idle'
+      ) {
+
+        <p
+          class="formulario-error-campo"
+          role="alert">
+
+          Completa la verificación de seguridad.
+
+        </p>
+
+      }
+
+    </div>
+
+    @if (estado() === 'success') {
+
+      <div
+        class="formulario-estado formulario-estado--success"
+        role="status">
+
+        {{ mensajeEstado() }}
+
+      </div>
+
+    }
+
+    @if (estado() === 'error') {
+
+      <div
+        class="formulario-estado formulario-estado--error"
+        role="alert">
+
+        {{ mensajeEstado() }}
+
+      </div>
+
+    }
+
+    <div class="formulario-acciones">
+
+      <button
+        mat-flat-button
+        type="submit"
+        class="formulario-enviar"
+        [disabled]="estado() === 'sending'">
+
+        @if (estado() === 'sending') {
+
+          <span
+            class="formulario-spinner"
+            aria-hidden="true">
+          </span>
+
+          Enviando solicitud...
+
+        } @else {
+
+          Enviar solicitud
+
+        }
+
+      </button>
+
+    </div>
+
+  </form>
+
+</section>

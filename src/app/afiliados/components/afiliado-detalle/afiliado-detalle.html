@@ -1,0 +1,109 @@
+<header class="dialog-header">
+
+    <h2 mat-dialog-title>
+        Afiliados CRIDEC
+    </h2>
+
+    <button type="button" class="dialog-close" mat-dialog-close aria-label="Cerrar detalle del afiliado">
+
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+
+    </button>
+
+</header>
+
+<mat-dialog-content class="dialog-content">
+
+    @if (afiliadoState$ | async; as state) {
+
+    @switch (state.status) {
+
+    @case ('loading') {
+
+    <div class="afiliado-state" role="status">
+
+        <div class="spinner-border" aria-hidden="true">
+        </div>
+
+        <p>Cargando información del afiliado...</p>
+
+    </div>
+
+    }
+
+    @case ('success') {
+
+    @let afiliado = state.data;
+
+    <article class="afiliado-detalle">
+
+        @if (getLogoUrl(afiliado.logo); as logoUrl) {
+
+        <figure class="afiliado-logo">
+
+            <img [src]="logoUrl" [alt]="'Logo de ' + afiliado.nombre" decoding="async" (error)="onLogoError(logoUrl)">
+
+        </figure>
+
+        }
+
+        <h3 class="afiliado-nombre">
+            {{ afiliado.nombre }}
+        </h3>
+
+        <div class="afiliado-contenido cms-text">{{ afiliado.contenido }}</div>
+
+    </article>
+
+    }
+
+    @case ('empty') {
+
+    <div class="afiliado-state" role="status">
+
+        <i class="bi bi-info-circle" aria-hidden="true">
+        </i>
+
+        <p>No hay información disponible.</p>
+
+    </div>
+
+    }
+
+    @case ('error') {
+
+    <div class="afiliado-state afiliado-state-error" role="alert">
+
+        <i class="bi bi-exclamation-circle" aria-hidden="true">
+        </i>
+
+        <p>{{ state.message }}</p>
+
+        <button type="button" class="retry-button" (click)="retry()">
+
+            <i class="bi bi-arrow-clockwise" aria-hidden="true">
+            </i>
+
+            Reintentar
+
+        </button>
+
+    </div>
+
+    }
+
+    }
+
+    }
+
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+
+    <button type="button" class="dialog-close-button" mat-dialog-close>
+
+        Cerrar
+
+    </button>
+
+</mat-dialog-actions>

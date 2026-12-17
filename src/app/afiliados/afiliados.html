@@ -1,13 +1,145 @@
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-md-3"></div>
-        <div class="col-md-6">
-            <div class="container">
-                <button mat-raised-button color="primary" (click)="openDialog()">
-                    Resguardo Indígena Nuestra Señora Candelaria de La Montaña
-                </button>
-            </div>
+<section class="afiliados-section">
+
+    <div class="container">
+
+        <header class="section-header">
+
+            <span class="section-line" aria-hidden="true">
+            </span>
+
+            <h1>AFILIADOS</h1>
+
+            <span class="section-line" aria-hidden="true">
+            </span>
+
+        </header>
+
+        @if (isOpeningDialog()) {
+
+        <div class="alert alert-light" role="status">
+
+            <span class="spinner-border spinner-border-sm" aria-hidden="true">
+            </span>
+
+            Abriendo información del afiliado...
+
         </div>
-        <div class="col-md-3"></div>
+
+        }
+
+        @if (dialogError(); as message) {
+
+        <div class="alert alert-warning" role="alert">
+
+            <div class="d-flex align-items-center justify-content-between gap-2">
+
+                <span>{{ message }}</span>
+
+                <button type="button" class="btn-close" aria-label="Cerrar mensaje" (click)="clearDialogError()">
+                </button>
+
+            </div>
+
+        </div>
+
+        }
+
+        @if (afiliadosState$ | async; as state) {
+
+        @switch (state.status) {
+
+        @case ('loading') {
+
+        <div class="afiliado-state" role="status">
+
+            <div class="spinner-border" aria-hidden="true">
+            </div>
+
+            <p>Cargando afiliados...</p>
+
+        </div>
+
+        }
+
+        @case ('success') {
+
+        <ul class="afiliados-list">
+
+            @for (afiliado of state.data; track afiliado.id) {
+
+            <li class="afiliado-item">
+
+                <div class="afiliado-logo">
+
+                    @if (getLogoUrl(afiliado.logo); as logoUrl) {
+
+                    <img [src]="logoUrl" [alt]="'Logo de ' + afiliado.nombre" loading="lazy" decoding="async"
+                        (error)="onLogoError(logoUrl)">
+
+                    } @else {
+
+                    <i class="bi bi-image" aria-hidden="true">
+                    </i>
+
+                    }
+
+                </div>
+
+                <button type="button" class="afiliado-button" [disabled]="isOpeningDialog()"
+                    [attr.aria-label]="'Ver información de ' + afiliado.nombre" aria-haspopup="dialog"
+                    (click)="abrirAfiliado(afiliado.id)">
+
+                    {{ afiliado.nombre }}
+
+                </button>
+
+            </li>
+
+            }
+
+        </ul>
+
+        }
+
+        @case ('empty') {
+
+        <div class="afiliado-state" role="status">
+
+            <i class="bi bi-info-circle" aria-hidden="true">
+            </i>
+
+            <p>No hay afiliados disponibles actualmente.</p>
+
+        </div>
+
+        }
+
+        @case ('error') {
+
+        <div class="afiliado-state afiliado-state-error" role="alert">
+
+            <i class="bi bi-exclamation-circle" aria-hidden="true">
+            </i>
+
+            <p>{{ state.message }}</p>
+
+            <button type="button" class="retry-button" (click)="retry()">
+
+                <i class="bi bi-arrow-clockwise" aria-hidden="true">
+                </i>
+
+                Reintentar
+
+            </button>
+
+        </div>
+
+        }
+
+        }
+
+        }
+
     </div>
-</div>
+
+</section>
