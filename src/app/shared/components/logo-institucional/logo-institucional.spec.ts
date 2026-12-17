@@ -123,10 +123,10 @@ describe('LogoInstitucional', () => {
       .toHaveBeenCalledTimes(1);
   });
 
-  it('should render the original logo URL', () => {
+  it('should render the optimized logo URL', () => {
 
     expect(getImage()?.getAttribute('src'))
-      .toBe(logo.url);
+      .toBe(`${logo.url}?w=360&h=240&q=95&fm=webp`);
   });
 
   it('should provide accessible alternative text', () => {
@@ -213,7 +213,15 @@ describe('LogoInstitucional', () => {
 
   it('should allow a different image after an image error', () => {
 
-    component.onImageError(logo.url);
+    const image = getImage();
+
+    expect(image).not.toBeNull();
+
+    image!.dispatchEvent(new Event('error'));
+
+    fixture.detectChanges();
+
+    expect(getImage()).toBeNull();
 
     const newLogo: MediaAsset = {
       ...logo,
@@ -231,7 +239,7 @@ describe('LogoInstitucional', () => {
     fixture.detectChanges();
 
     expect(getImage()?.getAttribute('src'))
-      .toBe(newLogo.url);
+      .toBe(`${newLogo.url}?w=360&h=240&q=95&fm=webp`);
   });
 
   it('should not request the logo again during change detection', () => {

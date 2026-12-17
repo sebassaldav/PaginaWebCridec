@@ -512,7 +512,7 @@ describe('Navbar', () => {
     ).not.toBeNull();
   });
 
-  it('should render the logo provided by Contentful', () => {
+  it('should render the optimized logo provided by Contentful', () => {
 
     const image = query<HTMLImageElement>(
       '.brand-logo .institutional-logo'
@@ -522,7 +522,7 @@ describe('Navbar', () => {
 
     expect(
       image.getAttribute('src')
-    ).toBe(logo.url);
+    ).toBe(`${logo.url}?w=360&h=240&q=95&fm=webp`);
 
     expect(
       image.getAttribute('alt')

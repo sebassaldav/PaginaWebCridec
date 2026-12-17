@@ -1,4 +1,3 @@
-import { AsyncPipe } from '@angular/common';
 
 import {
   ChangeDetectionStrategy,
@@ -6,6 +5,8 @@ import {
   inject,
   signal
 } from '@angular/core';
+
+import { AsyncPipe } from '@angular/common';
 
 import {
   LogoInstitucionalService
@@ -15,17 +16,18 @@ import {
   MediaAsset
 } from '../../models/media-asset.model';
 
+import {
+  getContentfulImageUrl
+} from '../../utils/contentful-image.util';
+
 @Component({
   selector: 'app-logo-institucional',
-
+  standalone: true,
   imports: [
     AsyncPipe
   ],
-
   templateUrl: './logo-institucional.html',
-
   styleUrl: './logo-institucional.scss',
-
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class LogoInstitucional {
@@ -41,23 +43,25 @@ export class LogoInstitucional {
 
   getLogoUrl(logo: MediaAsset | null): string | null {
 
-    if (!logo) {
+    if (!logo || !logo.contentType.startsWith('image/')) {
       return null;
     }
 
-    if (!logo.contentType.startsWith('image/')) {
+    const optimizedUrl = getContentfulImageUrl(logo, {
+      width: Math.min(logo.ancho ?? 360, 360),
+      height: Math.min(logo.alto ?? 240, 240),
+      quality: 95,
+      format: 'webp'
+    });
+
+    if (this.failedImageUrl() === optimizedUrl) {
       return null;
     }
 
-    if (this.failedImageUrl() === logo.url) {
-      return null;
-    }
-
-    return logo.url;
+    return optimizedUrl;
   }
 
   onImageError(url: string): void {
-
     this.failedImageUrl.set(url);
   }
 }

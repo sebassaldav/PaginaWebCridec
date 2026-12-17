@@ -147,13 +147,13 @@ describe('Footer', () => {
     ).not.toBeNull();
   });
 
-  it('should render the logo provided by Contentful', () => {
+  it('should render the optimized logo provided by Contentful', () => {
 
     expect(getImage()).not.toBeNull();
 
     expect(
       getImage()?.getAttribute('src')
-    ).toBe(logo.url);
+    ).toBe(`${logo.url}?w=360&h=240&q=95&fm=webp`);
   });
 
   it('should provide accessible alternative text', () => {

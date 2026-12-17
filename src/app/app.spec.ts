@@ -212,7 +212,7 @@ describe('App', () => {
     ).not.toBeNull();
   });
 
-  it('should render the same logo URL in navbar and footer', async () => {
+  it('should render the same optimized logo URL in navbar and footer', async () => {
 
     await createApp();
 
@@ -232,11 +232,11 @@ describe('App', () => {
 
     expect(
       navbarLogo?.getAttribute('src')
-    ).toBe(logoUrl);
+    ).toBe(`${logoUrl}?w=360&h=240&q=95&fm=webp`);
 
     expect(
       footerLogo?.getAttribute('src')
-    ).toBe(logoUrl);
+    ).toBe(`${logoUrl}?w=360&h=240&q=95&fm=webp`);
   });
 
   // ========================================
