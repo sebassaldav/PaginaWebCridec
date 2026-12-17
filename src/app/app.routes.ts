@@ -1,50 +1,67 @@
+
 import { Routes } from '@angular/router';
+
 import { Home } from './home/home';
-import { Institucional } from './institucional/institucional';
-import { Afiliados } from './afiliados/afiliados';
-import { Consejerias } from './consejerias/consejerias';
-import { Solicitudes } from './solicitudes/solicitudes';
-import { Noticias } from './noticias/noticias';
-import { Multimedia } from './multimedia/multimedia';
-import { Contacto } from './contacto/contacto';
-import { Glosario } from './glosario/glosario';
 
 export const routes: Routes = [
 
-    {
-    path:'',
-    component: Home
-  },
   {
-    path:'institucional',
-    component: Institucional
+    path: '',
+    component: Home,
+    pathMatch: 'full'
   },
+
   {
-    path:'afiliados',
-    component: Afiliados
+    path: 'institucional',
+    loadComponent: () =>
+      import('./institucional/institucional')
+        .then(m => m.Institucional)
   },
+
   {
-    path:'consejerias',
-    component: Consejerias
+    path: 'afiliados',
+    loadComponent: () =>
+      import('./afiliados/afiliados')
+        .then(m => m.Afiliados)
   },
+
   {
-    path:'solicitudes',
-    component: Solicitudes
+    path: 'consejerias',
+    loadComponent: () =>
+      import('./consejerias/consejerias')
+        .then(m => m.Consejerias)
   },
+
   {
-    path:'noticias',
-    component: Noticias
+    path: 'solicitudes',
+    loadComponent: () =>
+      import('./solicitudes/solicitudes')
+        .then(m => m.Solicitudes)
   },
+
   {
-    path:'multimedia',
-    component: Multimedia
+    path: 'noticias',
+    loadComponent: () =>
+      import('./noticias/noticias')
+        .then(m => m.Noticias)
   },
+
   {
-    path:'contacto',
-    component: Contacto
+    path: 'multimedia',
+    loadComponent: () =>
+      import('./multimedia/multimedia')
+        .then(m => m.Multimedia)
   },
+
   {
-    path:'glosario',
-    component: Glosario
+    path: 'contacto',
+    loadComponent: () =>
+      import('./contacto/contacto')
+        .then(m => m.Contacto)
+  },
+
+  {
+    path: '**',
+    redirectTo: ''
   }
 ];

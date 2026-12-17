@@ -1,2 +1,129 @@
-<app-navbar></app-navbar>
-<p>noticias works!</p>
+<section class="news-section">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <span class="section-line"></span>
+
+            <h1>NOTICIAS</h1>
+
+            <span class="section-line"></span>
+
+        </div>
+
+        @if (isOpeningNews()) {
+
+        <div class="alert alert-light d-flex align-items-center gap-2" role="status">
+
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+
+            Abriendo noticia...
+
+        </div>
+
+        }
+
+        @if (newsDialogError(); as message) {
+
+        <div class="alert alert-warning d-flex align-items-center justify-content-between gap-2" role="alert">
+
+            <span>{{ message }}</span>
+
+            <button type="button" class="btn-close" aria-label="Cerrar mensaje"
+                (click)="clearNewsDialogError()"></button>
+
+        </div>
+
+        }
+
+
+        @if (noticiasState$ | async; as state) {
+
+        @switch (state.status) {
+
+        @case ('loading') {
+
+        <div class="news-state" role="status" aria-live="polite">
+
+            <div class="spinner-border news-spinner" aria-hidden="true"></div>
+
+            <p>Cargando noticias...</p>
+
+        </div>
+
+        }
+
+        @case ('success') {
+
+        <div class="row g-4">
+
+            @for (noticia of state.data.items; track noticia.id) {
+
+            <div class="col-lg-4 col-md-6">
+
+                <app-noticia-card [noticia]="noticia" (leerNoticia)="abrirNoticia($event)" />
+
+            </div>
+
+            }
+
+        </div>
+
+        }
+
+        @case ('empty') {
+
+        <div class="news-state" role="status">
+
+            <i class="bi bi-newspaper" aria-hidden="true"></i>
+
+            <p>
+                No hay noticias publicadas
+                en este momento.
+            </p>
+
+        </div>
+
+        }
+
+        @case ('error') {
+
+        <div class="news-state news-state-error" role="alert">
+
+            <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+
+            <p>{{ state.message }}</p>
+
+            <button type="button" class="btn news-retry-button" (click)="retryNews()">
+
+                <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+
+                Reintentar
+
+            </button>
+
+        </div>
+
+        }
+
+        }
+
+        @if (totalNoticias() > 0) {
+
+        <div class="news-pagination">
+
+            <mat-paginator [length]="totalNoticias()" [pageIndex]="pageIndex()" [pageSize]="pageSize()"
+                [pageSizeOptions]="pageSizeOptions" [showFirstLastButtons]="true"
+                [disabled]="state.status === 'loading'" (page)="onPageChange($event)"
+                aria-label="Paginación de noticias" />
+
+        </div>
+
+        }
+
+        }
+
+    </div>
+
+</section>

@@ -1,2 +1,123 @@
-<app-navbar></app-navbar>
-<p>consejerias works!</p>
+<section class="consejerias-section" aria-label="Consejerías del CRIDEC">
+    @if (consejeriasState$ | async; as state) {
+
+    @switch (state.status) {
+
+    @case ('loading') {
+
+    <div class="cms-state" role="status">
+
+        <div class="spinner-border" aria-hidden="true"></div>
+
+        <p>
+            Cargando consejerías del CRIDEC...
+        </p>
+
+    </div>
+
+    }
+
+    @case ('success') {
+
+    <div class="consejerias-gallery">
+
+        @for (
+        consejeria of state.data;
+        track consejeria.id;
+        let index = $index
+        ) {
+
+        @if (consejeria.imagen; as imagen) {
+
+        @let imageUrl = getImageUrl(imagen);
+
+        @if (!hasImageError(imageUrl)) {
+
+        <button type="button" class="consejeria-image-trigger" [attr.aria-label]="
+                    getImageAlt(consejeria)
+                  " [matTooltip]="consejeria.descripcion" matTooltipPosition="below"
+            matTooltipClass="consejeria-tooltip" matTooltipTouchGestures="off" [matTooltipShowDelay]="200"
+            [matTooltipHideDelay]="100" #tooltip="matTooltip" (click)="toggleTooltip(tooltip)"
+            (keydown.escape)="closeTooltip(tooltip)" (mouseleave)="closeTooltip(tooltip)"
+            (blur)="closeTooltip(tooltip)">
+
+            <img class="consejeria-image" [src]="imageUrl" [alt]="getImageAlt(consejeria)"
+                [attr.width]="imagen.ancho ?? null" [attr.height]="imagen.alto ?? null" [attr.loading]="
+                      index < 2 ? 'eager' : 'lazy'
+                    " decoding="async" (error)="onImageError(imageUrl)" />
+
+        </button>
+
+        } @else {
+
+        <div class="consejeria-unavailable" role="status">
+
+            <i class="bi bi-image" aria-hidden="true"></i>
+
+            <p>
+                Imagen no disponible.
+            </p>
+
+            <button type="button" class="cms-retry" (click)="retryConsejerias()">
+                Reintentar
+            </button>
+
+        </div>
+
+        }
+
+        } @else {
+
+        <div class="consejeria-unavailable" role="status">
+
+            <i class="bi bi-image" aria-hidden="true"></i>
+
+            <p>
+                Imagen no disponible.
+            </p>
+
+        </div>
+
+        }
+
+        }
+
+    </div>
+
+    }
+
+    @case ('empty') {
+
+    <div class="cms-state" role="status">
+
+        <i class="bi bi-info-circle" aria-hidden="true"></i>
+
+        <p>
+            Actualmente no hay consejerías publicadas.
+        </p>
+
+    </div>
+
+    }
+
+    @case ('error') {
+
+    <div class="cms-state cms-state-error" role="alert">
+
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+
+        <p>{{ state.message }}</p>
+
+        <button type="button" class="cms-retry" (click)="retryConsejerias()">
+            Reintentar
+        </button>
+
+    </div>
+
+    }
+
+    }
+
+    }
+
+</section>

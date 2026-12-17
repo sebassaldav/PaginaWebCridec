@@ -1,0 +1,169 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.formulario-contacto {
+  padding: 2rem;
+  border: 1px solid #dce5df;
+  border-top: 4px solid #d4ac42;
+  border-radius: 0.65rem;
+  background-color: #ffffff;
+  box-shadow: 0 4px 18px rgba(25, 85, 55, 0.06);
+}
+
+.formulario-encabezado {
+  margin-bottom: 1.75rem;
+
+  h2 {
+    margin: 0 0 0.75rem;
+    color: #195537;
+    font-size: 1.65rem;
+  }
+
+  p {
+    margin: 0 0 0.5rem;
+    color: #555555;
+    line-height: 1.6;
+  }
+
+  .formulario-obligatorios {
+    font-size: 0.85rem;
+  }
+}
+
+.formulario-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1rem;
+  row-gap: 0.5rem;
+
+  mat-form-field {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+.campo-completo {
+  grid-column: 1 / -1;
+}
+
+textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+
+.campo-honeypot {
+  display: none;
+}
+
+.formulario-consentimiento {
+  margin: 0.75rem 0 1.5rem;
+
+  mat-checkbox {
+    display: block;
+    line-height: 1.6;
+  }
+}
+
+.formulario-captcha {
+  margin-bottom: 1.5rem;
+}
+
+.formulario-error-campo {
+  margin: 0.5rem 0 0;
+  color: #b42318;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.formulario-estado {
+  margin-bottom: 1.25rem;
+  padding: 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.formulario-estado--success {
+  color: #195537;
+  background-color: #edf7ef;
+  border-color: #b6d9bf;
+}
+
+.formulario-estado--error {
+  color: #842029;
+  background-color: #fff5f5;
+  border-color: #edb9b9;
+}
+
+.formulario-acciones {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.formulario-enviar {
+  min-width: 200px;
+  min-height: 46px;
+  border-radius: 0.35rem;
+  font-family: inherit;
+  font-weight: 600;
+
+  &:not(:disabled) {
+    background-color: #195537;
+    color: #ffffff;
+  }
+
+  &:hover:not(:disabled) {
+    background-color: #0f4228;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #195537;
+    outline-offset: 3px;
+  }
+}
+
+.formulario-spinner {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  margin-right: 0.5rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: middle;
+  animation: formulario-spin 800ms linear infinite;
+}
+
+@keyframes formulario-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 767px) {
+  .formulario-contacto {
+    padding: 1.25rem;
+  }
+
+  .formulario-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .formulario-enviar {
+    width: 100%;
+  }
+
+  .formulario-encabezado h2 {
+    font-size: 1.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .formulario-spinner {
+    animation: none;
+  }
+}

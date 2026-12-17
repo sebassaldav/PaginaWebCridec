@@ -1,0 +1,169 @@
+:host {
+  display: block;
+}
+
+.contacto {
+  padding: 3rem 0 4rem;
+  background-color: #ffffff;
+}
+
+.contacto-encabezado {
+  margin-bottom: 2.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 3px solid #d4ac42;
+  text-align: center;
+
+  h1 {
+    margin: 0 0 0.75rem;
+    color: #195537;
+    font-size: 2.5rem;
+  }
+
+  p {
+    margin: 0;
+    color: #555555;
+    line-height: 1.6;
+  }
+}
+
+.contacto-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 2fr)
+    minmax(0, 3fr);
+  align-items: start;
+  gap: 2rem;
+}
+
+.informacion-contacto {
+  min-width: 0;
+  padding: 2rem;
+  border: 1px solid #dce5df;
+  border-top: 4px solid #195537;
+  border-radius: 0.65rem;
+  background-color: #f3f7f4;
+}
+
+.contacto-titulo-informacion {
+  margin: 0 0 1.25rem;
+  color: #195537;
+  font-size: 1.45rem;
+}
+
+.contacto-nombre {
+  margin: 0 0 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid #d5e0d8;
+  color: #195537;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+.contacto-dato {
+  margin-bottom: 1.5rem;
+
+  h3 {
+    margin: 0 0 0.5rem;
+    color: #195537;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0;
+    color: #444444;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.contacto-enlace {
+  display: inline-block;
+  color: #195537;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  &:hover {
+    color: #0f4228;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #195537;
+    outline-offset: 3px;
+  }
+
+  i {
+    margin-left: 0.25rem;
+    font-size: 0.85rem;
+  }
+}
+
+.contacto-correo {
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+.contacto-redes {
+  padding-top: 1.25rem;
+  border-top: 1px solid #d5e0d8;
+}
+
+.contacto-estado {
+  color: #555555;
+  font-size: 0.95rem;
+  line-height: 1.6;
+
+  .spinner-border {
+    margin-right: 0.5rem;
+    color: #195537;
+  }
+
+  p:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.contacto-estado--error {
+  padding: 1rem;
+  border: 1px solid #edb9b9;
+  border-radius: 0.4rem;
+  background-color: #fff5f5;
+  color: #842029;
+}
+
+.contacto-formulario {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 991px) {
+  .contacto-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .contacto {
+    padding: 2rem 0;
+  }
+
+  .contacto-encabezado {
+    margin-bottom: 1.5rem;
+
+    h1 {
+      font-size: 1.9rem;
+    }
+  }
+
+  .informacion-contacto {
+    padding: 1.25rem;
+  }
+}

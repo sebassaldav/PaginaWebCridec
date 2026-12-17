@@ -1,12 +1,446 @@
-<div class="col-md-12">
-    <div class="col-md-4 col-sm-12">
-        <h3>Consejo Regional Indígena de Caldas - CRIDEC</h3>
-        <span>Tejiendo caminos de lucha y resistencia</span>
-    </div>
-    <div class="col-md-8 col-sm-12">
-        <img src="" alt="banner">
-    </div>
+<div class="container-fluid home-cridec">
+
+    <!-- ==================== QUIÉNES SOMOS ==================== -->
+    <section class="about-section" aria-label="Presentación institucional">
+
+        @if (presentacionState$ | async; as state) {
+
+        @switch (state.status) {
+
+        @case ('loading') {
+
+        <div class="container">
+
+            <div class="news-state" role="status">
+
+                <div class="spinner-border news-spinner" aria-hidden="true"></div>
+
+                <p>Cargando presentación institucional...</p>
+
+            </div>
+
+        </div>
+
+        }
+
+        @case ('success') {
+
+        @if (state.data; as presentacion) {
+
+        @let leftUrl =
+        getBannerUrl(presentacion.bannerIzquierdo);
+
+        @let rightUrl =
+        getBannerUrl(presentacion.bannerDerecho);
+
+        <div class="presentation-layout" [class.with-left-banner]="!!leftUrl" [class.with-right-banner]="!!rightUrl">
+
+            <!-- Banner izquierdo -->
+
+            @if (presentacion.bannerIzquierdo; as banner) {
+
+            @if (leftUrl) {
+
+            <div class="presentation-banner banner-left">
+
+                <img [src]="leftUrl" [alt]="getBannerAlt(banner)" [attr.width]="banner.ancho ?? null"
+                    [attr.height]="banner.alto ?? null" loading="eager" decoding="async"
+                    (error)="onBannerError(leftUrl)" />
+
+            </div>
+
+            }
+
+            }
+
+            <!-- Contenido institucional -->
+
+            <div class="presentation-main">
+
+                <div class="section-header">
+
+                    <span class="section-line" aria-hidden="true"></span>
+
+                    <h1 class="presentation-title">
+                        {{ presentacion.titulo }}
+                    </h1>
+
+                    <span class="section-line" aria-hidden="true"></span>
+
+                </div>
+
+                <div class="about-content">
+
+                    <div class="about-text">
+
+                        <div class="presentation-text cms-text">
+
+                            {{ presentacion.contenido }}
+
+                        </div>
+
+                        <div class="presentation-action">
+
+                            <a routerLink="/institucional" fragment="historia" class="btn btn-cridec">
+                                Conoce más sobre nosotros
+
+                                <span aria-hidden="true">→</span>
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Panel original de indicadores -->
+
+                    <div class="about-highlight presentation-indicators">
+
+                        <div class="highlight-item presentation-indicator">
+
+                            <strong>
+                                {{ presentacion.cantidadCabildos }}
+                            </strong>
+
+                            <span>Cabildos indígenas</span>
+
+                        </div>
+
+                        <div class="highlight-item presentation-indicator">
+
+                            <strong>
+                                {{ presentacion.cantidadMunicipios }}
+                            </strong>
+
+                            <span>Municipios de Caldas</span>
+
+                        </div>
+
+                        <div class="highlight-item presentation-indicator">
+
+                            <strong>
+                                {{ presentacion.poblacionIndigena }}
+                            </strong>
+
+                            <span>Personas representadas</span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Banner derecho -->
+
+            @if (presentacion.bannerDerecho; as banner) {
+
+            @if (rightUrl) {
+
+            <div class="presentation-banner banner-right">
+
+                <img [src]="rightUrl" [alt]="getBannerAlt(banner)" [attr.width]="banner.ancho ?? null"
+                    [attr.height]="banner.alto ?? null" loading="eager" decoding="async"
+                    (error)="onBannerError(rightUrl)" />
+
+            </div>
+
+            }
+
+            }
+
+        </div>
+
+        }
+
+        }
+
+        @case ('empty') {
+
+        <div class="container">
+
+            <div class="news-state" role="status">
+
+                <i class="bi bi-info-circle" aria-hidden="true"></i>
+
+                <p>
+                    La presentación institucional
+                    no está disponible actualmente.
+                </p>
+
+            </div>
+
+        </div>
+
+        }
+
+        @case ('error') {
+
+        <div class="container">
+
+            <div class="news-state news-state-error" role="alert">
+
+                <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+
+                <p>{{ state.message }}</p>
+
+                <button type="button" class="news-retry-button" (click)="retryPresentacion()">
+                    Reintentar
+                </button>
+
+            </div>
+
+        </div>
+
+        }
+
+        }
+
+        }
+
+    </section>
+
+    <!-- ==================== NOTICIAS ==================== -->
+
+    <section class="news-section">
+
+        <div class="container">
+
+            <div class="section-header">
+
+                <span class="section-line"></span>
+
+                <h1>NOTICIAS</h1>
+
+                <span class="section-line"></span>
+
+            </div>
+
+
+            @if (isOpeningNews()) {
+
+            <div class="alert alert-light d-flex align-items-center gap-2" role="status">
+
+                <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+
+                Abriendo noticia...
+
+            </div>
+
+            }
+
+            @if (newsDialogError(); as message) {
+
+            <div class="alert alert-warning d-flex align-items-center justify-content-between gap-2" role="alert">
+
+                <span>{{ message }}</span>
+
+                <button type="button" class="btn-close" aria-label="Cerrar mensaje"
+                    (click)="clearNewsDialogError()"></button>
+
+            </div>
+
+            }
+
+
+            @if (noticiasState$ | async; as state) {
+
+            @switch (state.status) {
+
+            @case ('loading') {
+
+            <div class="news-state" role="status" aria-live="polite">
+
+                <div class="spinner-border news-spinner" aria-hidden="true"></div>
+
+                <p>Cargando noticias...</p>
+
+            </div>
+
+            }
+
+            @case ('success') {
+
+            <div class="row g-4">
+
+                @for (noticia of state.data; track noticia.id) {
+
+                <div class="col-lg-4 col-md-6">
+
+                    <app-noticia-card [noticia]="noticia" (leerNoticia)="abrirNoticia($event)" />
+
+                </div>
+
+                }
+
+            </div>
+
+            }
+
+            @case ('empty') {
+
+            <div class="news-state" role="status">
+
+                <i class="bi bi-newspaper" aria-hidden="true"></i>
+
+                <p>
+                    No hay noticias publicadas
+                    en este momento.
+                </p>
+
+            </div>
+
+            }
+
+            @case ('error') {
+
+            <div class="news-state news-state-error" role="alert">
+
+                <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+
+                <p>{{ state.message }}</p>
+
+                <button type="button" class="btn news-retry-button" (click)="retryNews()">
+
+                    <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+
+                    Reintentar
+
+                </button>
+
+            </div>
+
+            }
+
+            }
+
+            }
+
+            <div class="news-more">
+
+                <a routerLink="/noticias" class="btn btn-outline-cridec">
+                    Ver todas las noticias
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- ==================== INFORMACIÓN DE INTERÉS ==================== -->
+    <section class="interest-section" aria-labelledby="interest-title">
+
+        <div class="container">
+
+            <div class="section-header">
+
+                <span class="section-line" aria-hidden="true"></span>
+
+                <h2 id="interest-title">
+                    INFORMACIÓN DE INTERÉS
+                </h2>
+
+                <span class="section-line" aria-hidden="true"></span>
+
+            </div>
+
+            <div class="row g-4">
+
+                <!-- Pronunciamientos -->
+
+                <div class="col-lg-4 col-md-6">
+
+                    <a class="interest-card interest-link" routerLink="/solicitudes">
+
+                        <div class="interest-icon" aria-hidden="true">
+                            📄
+                        </div>
+
+                        <div>
+
+                            <h3>Pronunciamientos</h3>
+
+                            <p>
+                                Consulta los comunicados y
+                                pronunciamientos oficiales del CRIDEC.
+                            </p>
+
+                        </div>
+
+                        <span class="interest-action">
+                            Consultar →
+                        </span>
+
+                    </a>
+
+                </div>
+
+                <!-- Afiliados -->
+
+                <div class="col-lg-4 col-md-6">
+
+                    <a class="interest-card interest-link" routerLink="/afiliados">
+
+                        <div class="interest-icon" aria-hidden="true">
+                            🤝
+                        </div>
+
+                        <div>
+
+                            <h3>Afiliados</h3>
+
+                            <p>
+                                Conoce los cabildos y comunidades
+                                afiliadas al CRIDEC.
+                            </p>
+
+                        </div>
+
+                        <span class="interest-action">
+                            Conocer más →
+                        </span>
+
+                    </a>
+
+                </div>
+
+                <!-- Multimedia -->
+
+                <div class="col-lg-4 col-md-6">
+
+                    <a class="interest-card interest-link" routerLink="/multimedia">
+
+                        <div class="interest-icon" aria-hidden="true">
+                            🎬
+                        </div>
+
+                        <div>
+
+                            <h3>Multimedia</h3>
+
+                            <p>
+                                Explora las fotografías, videos
+                                y contenidos audiovisuales del CRIDEC.
+                            </p>
+
+                        </div>
+
+                        <span class="interest-action">
+                            Explorar →
+                        </span>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
 </div>
-<app-navbar></app-navbar>
-<h1>hola</h1>
-<app-footer></app-footer>

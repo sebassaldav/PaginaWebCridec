@@ -1,0 +1,105 @@
+<header class="dialog-header">
+    <h2 mat-dialog-title>
+        Pronunciamientos CRIDEC
+    </h2>
+
+    <button type="button" class="dialog-close" mat-dialog-close aria-label="Cerrar pronunciamiento">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+</header>
+
+<mat-dialog-content class="dialog-content">
+
+    @if (pronunciamientoState$ | async; as state) {
+
+    @switch (state.status) {
+
+    @case ('loading') {
+    <div class="cms-state" role="status">
+        <div class="spinner-border" aria-hidden="true"></div>
+
+        <p>Cargando pronunciamiento...</p>
+    </div>
+    }
+
+    @case ('success') {
+    <article class="pronunciamiento-detalle">
+
+        <h3 class="pronunciamiento-nombre">
+            {{ state.data.nombre }}
+        </h3>
+
+        @if (getPosterUrl(state.data.imagen); as posterUrl) {
+
+        <figure class="poster-container">
+            <img class="poster-image" [src]="posterUrl" [alt]="state.data.nombre" decoding="async"
+                (error)="onImageError(posterUrl)" />
+        </figure>
+
+        } @else {
+
+        <div class="cms-state cms-state-error" role="status">
+            <i class="bi bi-image" aria-hidden="true"></i>
+
+            <p>
+                No fue posible visualizar la imagen del pronunciamiento.
+            </p>
+
+            <button type="button" class="retry-button" (click)="retry()">
+                Reintentar
+            </button>
+        </div>
+
+        }
+
+        @if (isImage(state.data.imagen)) {
+
+        <div class="poster-original">
+            <a [href]="state.data.imagen.url" target="_blank" rel="noopener noreferrer" class="original-link">
+                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+
+                Ver imagen original
+            </a>
+
+            <p>
+                Abre la imagen en una nueva pestaña para consultar
+                el pronunciamiento en su resolución original.
+            </p>
+        </div>
+
+        }
+
+    </article>
+    }
+
+    @case ('empty') {
+    <div class="cms-state" role="status">
+        <i class="bi bi-info-circle" aria-hidden="true"></i>
+
+        <p>El pronunciamiento no está disponible.</p>
+    </div>
+    }
+
+    @case ('error') {
+    <div class="cms-state cms-state-error" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+
+        <p>{{ state.message }}</p>
+
+        <button type="button" class="retry-button" (click)="retry()">
+            Reintentar
+        </button>
+    </div>
+    }
+
+    }
+
+    }
+
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+    <button type="button" class="dialog-close-button" mat-dialog-close>
+        Cerrar
+    </button>
+</mat-dialog-actions>

@@ -1,0 +1,25 @@
+
+:host {
+  display: block;
+  min-height: 70vh;
+  padding: 65px 0;
+  background: var(--cridec-beige);
+}
+
+.multimedia-container {
+  display: flex;
+  flex-direction: column;
+  gap: 65px;
+  width: min(1100px, calc(100% - 32px));
+  margin: 0 auto;
+}
+
+@media (max-width: 767px) {
+  :host {
+    padding: 36px 0;
+  }
+
+  .multimedia-container {
+    gap: 42px;
+  }
+}

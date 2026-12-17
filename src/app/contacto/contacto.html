@@ -1,2 +1,215 @@
-<app-navbar></app-navbar>
-<p>contacto works!</p>
+<section class="contacto">
+
+  <div class="container">
+
+    <header class="contacto-encabezado">
+
+      <h1>Contáctanos</h1>
+
+      <p>
+        Estamos para escucharte y atender tus solicitudes.
+      </p>
+
+    </header>
+
+    <div class="contacto-grid">
+
+      <aside
+        class="informacion-contacto"
+        aria-label="Información institucional de contacto">
+
+        <h2 class="contacto-titulo-informacion">
+
+          Información de contacto
+
+        </h2>
+
+        @if (contactoState$ | async; as state) {
+
+          @switch (state.status) {
+
+            @case ('loading') {
+
+              <div
+                class="contacto-estado"
+                role="status">
+
+                <span
+                  class="spinner-border spinner-border-sm"
+                  aria-hidden="true">
+                </span>
+
+                Cargando información de contacto...
+
+              </div>
+
+            }
+
+            @case ('error') {
+
+              <div
+                class="contacto-estado contacto-estado--error"
+                role="alert">
+
+                <p>{{ state.message }}</p>
+
+                <p>
+                  Puedes utilizar el formulario de contacto
+                  o recargar la página.
+                </p>
+
+              </div>
+
+            }
+
+            @case ('empty') {
+
+              <div
+                class="contacto-estado"
+                role="status">
+
+                La información institucional de contacto
+                aún no está disponible.
+
+              </div>
+
+            }
+
+            @case ('success') {
+
+              @if (state.data; as contacto) {
+
+                <h2 class="contacto-nombre">
+
+                  {{ contacto.nombreInstitucional }}
+
+                </h2>
+
+                <div class="contacto-dato">
+
+                  <h3>Dirección</h3>
+
+                  <p>{{ contacto.direccion }}</p>
+
+                  @if (
+                    crearUrlGoogleMaps(contacto.ubicacion);
+                    as urlMaps
+                  ) {
+
+                    <a
+                      class="contacto-enlace"
+                      [href]="urlMaps"
+                      target="_blank"
+                      rel="noopener noreferrer">
+
+                      Ver en Google Maps
+
+                      <i
+                        class="bi bi-box-arrow-up-right"
+                        aria-hidden="true">
+                      </i>
+
+                    </a>
+
+                  }
+
+                </div>
+
+                <div class="contacto-dato">
+
+                  <h3>Teléfono</h3>
+
+                  @if (contacto.telefonoEnlace) {
+
+                    <a
+                      class="contacto-enlace"
+                      [href]="'tel:' + contacto.telefonoEnlace">
+
+                      {{ contacto.telefono }}
+
+                    </a>
+
+                  } @else {
+
+                    <p>{{ contacto.telefono }}</p>
+
+                  }
+
+                </div>
+
+                @if (contacto.correosElectronicos.length) {
+
+                  <div class="contacto-dato">
+
+                    <h3>Correo electrónico</h3>
+
+                    @for (
+                      correo of contacto.correosElectronicos;
+                      track correo
+                    ) {
+
+                      <a
+                        class="contacto-enlace contacto-correo"
+                        [href]="crearEnlaceCorreo(correo)">
+
+                        {{ correo }}
+
+                      </a>
+
+                    }
+
+                  </div>
+
+                }
+
+                @if (contacto.horarioAtencion) {
+
+                  <div class="contacto-dato">
+
+                    <h3>Horario de atención</h3>
+
+                    <p class="cms-text">
+
+                      {{ contacto.horarioAtencion }}
+
+                    </p>
+
+                  </div>
+
+                }
+
+                @if (contacto.redesSociales.length) {
+
+                  <div class="contacto-dato contacto-redes">
+
+                    <h3>Síguenos</h3>
+
+                    <app-redes-sociales
+                      [redes]="contacto.redesSociales"
+                      variante="contacto"/>
+
+                  </div>
+
+                }
+
+              }
+
+            }
+
+          }
+
+        }
+
+      </aside>
+
+      <div class="contacto-formulario">
+
+        <app-formulario-contacto/>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>

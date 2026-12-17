@@ -1,0 +1,29 @@
+@if (redes().length > 0) {
+
+  <nav
+    class="redes-sociales"
+    [class.redes-sociales--footer]="variante() === 'footer'"
+    aria-label="Redes sociales institucionales">
+
+    @for (red of redes(); track red.tipo) {
+
+      <a
+        class="red-social"
+        [href]="red.url"
+        [attr.aria-label]="red.nombre + ' (abre en una nueva pestaña)'"
+        [attr.title]="red.nombre"
+        target="_blank"
+        rel="noopener noreferrer">
+
+        <i
+          [class]="'bi ' + red.icono"
+          aria-hidden="true">
+        </i>
+
+      </a>
+
+    }
+
+  </nav>
+
+}

@@ -1,48 +1,95 @@
-<nav class="navbar navbar-expand-lg bg-body-tertiary">
-  <div class="container-fluid">
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" 
-            data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" 
-            aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
+<header class="site-header">
 
-    <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-      <div class="navbar-nav">
-        <a class="nav-link" routerLink="/" routerLinkActive="active" ariaCurrentWhenActive="page">
-          Inicio
-        </a>
-        <a class="nav-link" routerLink="/institucional" routerLinkActive="active" ariaCurrentWhenActive="page">
-          Institucional
+  <div class="brand-strip">
+
+    <div class="container brand-inner">
+
+      <div class="brand-copy">
+
+        <a routerLink="/" class="brand-title" (click)="closeMenu()">
+
+          Consejo Regional Indígena de Caldas - CRIDEC
+
         </a>
 
-        <a class="nav-link" routerLink="/afiliados" routerLinkActive="active" ariaCurrentWhenActive="page">
-          Afiliados
-        </a>
+        <span class="brand-tagline">
+          Tejiendo caminos de lucha y resistencia
+        </span>
 
-        <a class="nav-link" routerLink="/consejerias" routerLinkActive="active" ariaCurrentWhenActive="page">
-          Consejerías
-        </a>
-
-        <a class="nav-link" routerLink="/solicitudes" routerLinkActive="active" ariaCurrentWhenActive="page">
-          Solicitudes
-        </a>
-
-        <a class="nav-link" routerLink="/noticias" routerLinkActive="active" ariaCurrentWhenActive="page">
-          Noticias
-        </a>
-
-        <a class="nav-link" routerLink="/multimedia" routerLinkActive="active" ariaCurrentWhenActive="page">
-          Multimedia
-        </a>
-
-        <a class="nav-link" routerLink="/contacto" routerLinkActive="active" ariaCurrentWhenActive="page">
-          Contacto
-        </a>
-
-        <a class="nav-link" routerLink="/glosario" routerLinkActive="active" ariaCurrentWhenActive="page">
-          Glosario
-        </a>
       </div>
+
+      <div class="brand-logo">
+        <app-logo-institucional />
+      </div>
+
     </div>
+
   </div>
-</nav>
+
+  <nav class="navbar navbar-expand-lg cridec-navbar" aria-label="Navegación principal"
+    (keydown.escape)="onEscape($event, menuToggler)">
+
+    <div class="container">
+
+      <button #menuToggler class="navbar-toggler" type="button" aria-controls="navbarNavAltMarkup"
+        [attr.aria-expanded]="isMenuOpen()" [attr.aria-label]="isMenuOpen() ? 'Cerrar menú' : 'Abrir menú'"
+        (click)="toggleMenu()">
+
+        <span class="navbar-toggler-icon" aria-hidden="true">
+        </span>
+
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarNavAltMarkup" [class.show]="isMenuOpen()">
+
+        <div class="navbar-nav mx-auto">
+
+          <a class="nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+            ariaCurrentWhenActive="page" (click)="closeMenu()">
+            Inicio
+          </a>
+
+          <a class="nav-link" routerLink="/institucional" routerLinkActive="active" ariaCurrentWhenActive="page"
+            (click)="closeMenu()">
+            Institucional
+          </a>
+
+          <a class="nav-link" routerLink="/afiliados" routerLinkActive="active" ariaCurrentWhenActive="page"
+            (click)="closeMenu()">
+            Afiliados
+          </a>
+
+          <a class="nav-link" routerLink="/consejerias" routerLinkActive="active" ariaCurrentWhenActive="page"
+            (click)="closeMenu()">
+            Consejerías
+          </a>
+
+          <a class="nav-link" routerLink="/solicitudes" routerLinkActive="active" ariaCurrentWhenActive="page"
+            (click)="closeMenu()">
+            Pronunciamientos
+          </a>
+
+          <a class="nav-link" routerLink="/noticias" routerLinkActive="active" ariaCurrentWhenActive="page"
+            (click)="closeMenu()">
+            Noticias
+          </a>
+
+          <a class="nav-link" routerLink="/multimedia" routerLinkActive="active" ariaCurrentWhenActive="page"
+            (click)="closeMenu()">
+            Multimedia
+          </a>
+
+          <a class="nav-link" routerLink="/contacto" routerLinkActive="active" ariaCurrentWhenActive="page"
+            (click)="closeMenu()">
+            Contacto
+          </a>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </nav>
+
+</header>

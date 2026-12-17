@@ -1,0 +1,396 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+/* ========================================
+   ENCABEZADO INSTITUCIONAL
+   ======================================== */
+
+.site-header {
+  position: relative;
+
+  z-index: 10;
+
+  background: var(--cridec-white);
+
+  box-shadow: 0 2px 14px rgba(22, 87, 53, .08);
+}
+
+.brand-strip {
+  background: var(--cridec-green);
+  color: var(--cridec-white);
+}
+
+.brand-inner {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  min-height: 118px;
+
+  gap: 24px;
+
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.brand-copy {
+  display: flex;
+
+  flex: 1 1 auto;
+  flex-direction: column;
+
+  min-width: 0;
+}
+
+.brand-title {
+  color: var(--cridec-white);
+
+  font-family: 'Titulos', sans-serif;
+
+  font-size: clamp(1.35rem, 2.5vw, 2.1rem);
+
+  line-height: 1.12;
+
+  text-decoration: none;
+
+  overflow-wrap: anywhere;
+}
+
+.brand-title:hover {
+  color: var(--cridec-white);
+}
+
+.brand-title:focus-visible {
+  outline: 2px solid var(--cridec-gold);
+  outline-offset: 5px;
+}
+
+.brand-tagline {
+  margin-top: 8px;
+
+  color: var(--cridec-gold);
+
+  font-family: 'Especial', sans-serif;
+
+  font-size: .95rem;
+
+  line-height: 1.5;
+  letter-spacing: .4px;
+}
+
+/* ========================================
+   LOGO INSTITUCIONAL
+   ======================================== */
+
+.brand-logo {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 180px;
+
+  width: 180px;
+  min-width: 0;
+
+  --logo-max-height: 110px;
+}
+
+/* ========================================
+   MENÚ PRINCIPAL
+   ======================================== */
+
+.cridec-navbar {
+  min-height: 58px;
+
+  padding: 0;
+
+  background: var(--cridec-white);
+}
+
+.navbar-nav {
+  gap: 2px;
+}
+
+.navbar .nav-link {
+  position: relative;
+
+  padding: 18px 13px 15px;
+
+  color: var(--cridec-text);
+
+  font-size: .84rem;
+  font-weight: 700;
+
+  text-transform: uppercase;
+
+  transition: color .2s ease;
+}
+
+.navbar .nav-link::after {
+  content: '';
+
+  position: absolute;
+
+  right: 13px;
+  bottom: 8px;
+  left: 13px;
+
+  height: 3px;
+
+  border-radius: 4px;
+
+  background: var(--cridec-gold);
+
+  transform: scaleX(0);
+  transform-origin: center;
+
+  transition: transform .2s ease;
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+  color: var(--cridec-green);
+}
+
+.navbar .nav-link:hover::after,
+.navbar .nav-link.active::after {
+  transform: scaleX(1);
+}
+
+.navbar .nav-link:focus-visible {
+  outline: 2px solid var(--cridec-gold);
+  outline-offset: -2px;
+
+  border-radius: 4px;
+}
+
+/* ========================================
+   BOTÓN DEL MENÚ MÓVIL
+   ======================================== */
+
+.navbar-toggler {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 46px;
+  min-height: 44px;
+
+  margin-left: auto;
+
+  padding: 6px;
+
+  border: 1px solid var(--cridec-green);
+  border-radius: 6px;
+
+  color: var(--cridec-green);
+}
+
+.navbar-toggler:focus {
+  box-shadow: none;
+}
+
+.navbar-toggler:focus-visible {
+  outline: 2px solid var(--cridec-gold);
+  outline-offset: 3px;
+}
+
+.navbar-toggler-icon {
+  width: 24px;
+  height: 24px;
+}
+
+/* ========================================
+   ESCRITORIO
+   ======================================== */
+
+@media (min-width: 992px) {
+
+  .navbar-toggler {
+    display: none;
+  }
+
+}
+
+/* ========================================
+   PORTÁTILES Y TABLETAS HORIZONTALES
+   ======================================== */
+
+@media (min-width: 992px) and (max-width: 1199px) {
+
+  .brand-inner {
+    min-height: 108px;
+  }
+
+  .brand-logo {
+    flex-basis: 150px;
+
+    width: 150px;
+
+    --logo-max-height: 95px;
+  }
+
+  .navbar-nav {
+    gap: 0;
+  }
+
+  .navbar .nav-link {
+    padding: 17px 8px 15px;
+
+    font-size: .78rem;
+  }
+
+  .navbar .nav-link::after {
+    right: 8px;
+    left: 8px;
+  }
+
+}
+
+/* ========================================
+   TABLETAS Y MENÚ COLAPSADO
+   ======================================== */
+
+@media (max-width: 991px) {
+
+  .brand-inner {
+    min-height: 96px;
+
+    gap: 18px;
+  }
+
+  .brand-logo {
+    flex-basis: 140px;
+
+    width: 140px;
+
+    --logo-max-height: 90px;
+  }
+
+  .cridec-navbar {
+    min-height: 58px;
+
+    padding: 7px 0;
+  }
+
+  .navbar-collapse {
+    flex-basis: 100%;
+
+    min-width: 0;
+  }
+
+  .navbar-nav {
+    width: 100%;
+
+    gap: 4px;
+
+    padding: 10px 0 4px;
+  }
+
+  .navbar .nav-link {
+    display: flex;
+
+    align-items: center;
+
+    min-height: 44px;
+
+    padding: 10px 14px;
+
+    border-left: 3px solid transparent;
+    border-radius: 4px;
+
+    font-size: .84rem;
+  }
+
+  .navbar .nav-link::after {
+    display: none;
+  }
+
+  .navbar .nav-link:hover,
+  .navbar .nav-link.active {
+    border-left-color: var(--cridec-gold);
+
+    background: rgba(22, 87, 53, .07);
+
+    color: var(--cridec-green);
+  }
+
+}
+
+/* ========================================
+   DISPOSITIVOS MÓVILES
+   ======================================== */
+
+@media (max-width: 575px) {
+
+  .brand-inner {
+    min-height: 100px;
+
+    gap: 12px;
+
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .brand-title {
+    font-size: clamp(1.05rem, 4.5vw, 1.4rem);
+
+    line-height: 1.15;
+  }
+
+  .brand-tagline {
+    margin-top: 6px;
+
+    font-size: .75rem;
+
+    line-height: 1.4;
+    letter-spacing: 0;
+  }
+
+  .brand-logo {
+    flex-basis: 76px;
+
+    width: 76px;
+
+    --logo-max-height: 76px;
+  }
+
+}
+
+/* ========================================
+   DISPOSITIVOS MUY PEQUEÑOS
+   ======================================== */
+
+@media (max-width: 359px) {
+
+  .brand-inner {
+    gap: 8px;
+  }
+
+  .brand-logo {
+    flex-basis: 60px;
+
+    width: 60px;
+
+    --logo-max-height: 65px;
+  }
+
+}
+
+/* ========================================
+   ACCESIBILIDAD
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .navbar .nav-link,
+  .navbar .nav-link::after {
+    transition: none;
+  }
+
+}

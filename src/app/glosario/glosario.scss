@@ -1,0 +1,92 @@
+:host {
+  display: block;
+  min-height: 70vh;
+  padding: 65px 0;
+  background: var(--cridec-beige);
+}
+
+.biblioteca-container {
+  width: min(1100px, calc(100% - 32px));
+  margin: 0 auto;
+}
+
+h2 {
+  margin-bottom: 10px;
+  color: var(--cridec-green);
+}
+
+h2::after {
+  content: '';
+  display: block;
+  width: 45px;
+  height: 3px;
+  margin-top: 10px;
+  background: var(--cridec-gold);
+  border-radius: 10px;
+}
+
+.alfabeto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 28px 0 30px;
+}
+
+.letra {
+  cursor: pointer;
+  min-width: 34px;
+  padding: 7px 10px;
+  border: 1px solid var(--cridec-border);
+  border-radius: 6px;
+  background: var(--cridec-white);
+  color: var(--cridec-green);
+  font-weight: 700;
+  text-align: center;
+  transition: .2s ease;
+}
+
+.letra:hover,
+.letra.activa {
+  border-color: var(--cridec-green);
+  background: var(--cridec-green);
+  color: var(--cridec-white);
+}
+
+.letra.limpiar {
+  background: var(--cridec-gold);
+  border-color: var(--cridec-gold);
+  color: var(--cridec-green);
+}
+
+.lista-libros {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 18px;
+}
+
+.libro-card {
+  min-height: 150px;
+  padding: 22px;
+  border: 1px solid var(--cridec-border);
+  border-top: 4px solid var(--cridec-gold);
+  border-radius: 10px;
+  background: var(--cridec-white);
+  box-shadow: 0 5px 18px rgba(36, 51, 43, .05);
+  transition: .2s ease;
+}
+
+.libro-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 22px rgba(36, 51, 43, .09);
+}
+
+.libro-card h4 {
+  margin: 0 0 9px;
+  color: var(--cridec-green);
+}
+
+.libro-card p {
+  margin: 0;
+  color: var(--cridec-text);
+  font-size: .9rem;
+}

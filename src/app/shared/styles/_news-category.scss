@@ -1,0 +1,36 @@
+
+$category-colors: (
+  'government': #79502e,
+  'institutional': #165735,
+  'health': #216b80,
+  'territory': #53752c,
+  'current': #a32e35,
+  'culture': #783b85,
+  'education': #315a91,
+  'environment': #286b4f,
+  'human-rights': #8b354f,
+  'community': #9a541d,
+  'women-family': #9b4175,
+  'youth': #08766d,
+  'economy': #78601d,
+  'sports': #495b9c,
+  'announcements': #495563
+);
+
+app-noticia-card,
+app-noticia-detalle {
+
+  .news-category {
+
+    background-color: var(--cridec-green, #165735);
+    color: #ffffff;
+
+    @each $category, $color in $category-colors {
+
+      &.category-#{$category} {
+        background-color: $color;
+      }
+
+    }
+  }
+}

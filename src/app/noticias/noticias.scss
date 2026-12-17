@@ -1,0 +1,63 @@
+
+:host {
+  display: block;
+}
+
+/* Distribución del listado */
+
+.news-section {
+  padding: 60px 0;
+}
+
+/* Particularidades del encabezado */
+
+.section-header {
+  gap: 20px;
+  margin-bottom: 40px;
+  text-align: center;
+}
+
+.section-header h1 {
+  font-weight: 700;
+}
+
+.section-line {
+  width: 60px;
+}
+
+/* Paginación */
+
+.news-pagination {
+  display: flex;
+  justify-content: center;
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--cridec-border);
+}
+
+mat-paginator {
+  width: 100%;
+  background: transparent;
+}
+
+/* Diseño responsive */
+
+@media (max-width: 767px) {
+
+  .news-section {
+    padding: 40px 0;
+  }
+
+  .section-header {
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .section-line {
+    width: 30px;
+  }
+
+  .news-pagination {
+    margin-top: 24px;
+  }
+}
