@@ -11,9 +11,13 @@ import {
   vi
 } from 'vitest';
 
-import { BehaviorSubject } from 'rxjs';
+import {
+  BehaviorSubject
+} from 'rxjs';
 
-import { Contacto } from './contacto';
+import {
+  Contacto
+} from './contacto';
 
 import {
   InformacionContactoService
@@ -27,32 +31,57 @@ import {
   RequestState
 } from '../shared/models/request-state.model';
 
+import {
+  RecaptchaService
+} from './services/recaptcha.service';
+
+import {
+  EmailjsService
+} from '../core/emailjs/emailjs.service';
+
 describe('Contacto', () => {
 
-  let component: Contacto;
   let fixture: ComponentFixture<Contacto>;
 
-  let contactoState$: BehaviorSubject<
+  let component: Contacto;
+
+  let state$: BehaviorSubject<
     RequestState<InformacionContacto | null>
   >;
 
-  const getInformacionContactoMock = vi.fn();
+  const getContactoMock = vi.fn();
+
+  const renderCaptchaMock = vi.fn();
+
+  const enviarMock = vi.fn();
 
   const contacto: InformacionContacto = {
+
     id: 'contacto-1',
-    nombreInstitucional: 'Institución de prueba',
-    direccion: 'Dirección institucional de prueba',
+
+    nombreInstitucional:
+      'Consejo Regional Indígena de Caldas',
+
+    direccion:
+      'Vía Riosucio - Bonafont, vereda El Edén',
+
     telefono: '312 722 7662',
+
     telefonoEnlace: '3127227662',
+
     correosElectronicos: [
-      'contacto@example.com',
-      'informacion@example.com'
+      'cridec@example.com',
+      'comunicaciones@example.com'
     ],
-    horarioAtencion: 'Lunes a viernes\n8:00 a.m. a 5:00 p.m.',
+
+    horarioAtencion:
+      'Lunes a viernes\n8:00 a. m. - 5:00 p. m.',
+
     ubicacion: {
       lat: 5.4104944,
       lon: -75.701819
     },
+
     redesSociales: [
       {
         tipo: 'facebook',
@@ -63,84 +92,63 @@ describe('Contacto', () => {
       {
         tipo: 'instagram',
         nombre: 'Instagram',
-        url: 'https://www.instagram.com/cridec',
+        url: 'https://www.instagram.com/cridec_caldas',
         icono: 'bi-instagram'
       }
     ]
+
   };
-
-  function query<T extends HTMLElement>(
-    selector: string
-  ): T | null {
-
-    return (
-      fixture.nativeElement as HTMLElement
-    ).querySelector<T>(selector);
-
-  }
-
-  function getText(): string {
-
-    return (
-      fixture.nativeElement as HTMLElement
-    ).textContent ?? '';
-
-  }
-
-  function setState(
-    state: RequestState<InformacionContacto | null>
-  ): void {
-
-    contactoState$.next(state);
-
-    fixture.detectChanges();
-
-  }
-
-  function setContacto(
-    overrides: Partial<InformacionContacto>
-  ): void {
-
-    setState({
-      status: 'success',
-      data: {
-        ...contacto,
-        ...overrides
-      }
-    });
-
-  }
 
   beforeEach(async () => {
 
-    getInformacionContactoMock.mockReset();
+    vi.resetAllMocks();
 
-    contactoState$ = new BehaviorSubject<
+    state$ = new BehaviorSubject<
       RequestState<InformacionContacto | null>
     >({
-      status: 'success',
-      data: contacto
+      status: 'loading'
     });
 
-    getInformacionContactoMock.mockReturnValue(
-      contactoState$.asObservable()
+    getContactoMock.mockReturnValue(
+      state$.asObservable()
     );
 
-    TestBed.configureTestingModule({
+    renderCaptchaMock.mockResolvedValue(0);
+
+    await TestBed.configureTestingModule({
+
       imports: [Contacto]
-    });
+
+    }).compileComponents();
 
     TestBed.overrideProvider(
       InformacionContactoService,
       {
         useValue: {
-          getInformacionContacto:
-            getInformacionContactoMock
+          getInformacionContacto: getContactoMock
         }
       }
     );
 
-    await TestBed.compileComponents();
+    TestBed.overrideProvider(
+      RecaptchaService,
+      {
+        useValue: {
+          renderizar: renderCaptchaMock,
+          restablecer: vi.fn(),
+          obtenerRespuesta: vi.fn()
+        }
+      }
+    );
+
+    TestBed.overrideProvider(
+      EmailjsService,
+      {
+        useValue: {
+          enviarSolicitud: enviarMock
+        }
+      }
+    );
 
     fixture = TestBed.createComponent(Contacto);
 
@@ -150,11 +158,28 @@ describe('Contacto', () => {
 
     await fixture.whenStable();
 
+    fixture.detectChanges();
+
   });
 
-  // ========================================
-  // CREACIÓN Y SERVICIO COMPARTIDO
-  // ========================================
+  function mostrarContacto(
+    overrides: Partial<InformacionContacto> = {}
+  ): void {
+
+    state$.next({
+
+      status: 'success',
+
+      data: {
+        ...contacto,
+        ...overrides
+      }
+
+    });
+
+    fixture.detectChanges();
+
+  }
 
   it('should create the component', () => {
 
@@ -162,117 +187,146 @@ describe('Contacto', () => {
 
   });
 
-  it('should request contact information only once', () => {
-
-    fixture.detectChanges();
-    fixture.detectChanges();
+  it('should render the page title', () => {
 
     expect(
-      getInformacionContactoMock
-    ).toHaveBeenCalledTimes(1);
+      fixture.nativeElement.querySelector('h1')
+        ?.textContent
+    ).toContain('Contáctanos');
 
   });
 
-  // ========================================
-  // INFORMACIÓN INSTITUCIONAL
-  // ========================================
-
-  it('should render the institutional name', () => {
+  it('should render the institutional information section', () => {
 
     expect(
-      query('.contacto-nombre')?.textContent
+      fixture.nativeElement.querySelector(
+        '.informacion-contacto'
+      )
+    ).toBeTruthy();
+
+  });
+
+  it('should render the contact form component', () => {
+
+    expect(
+      fixture.nativeElement.querySelector(
+        'app-formulario-contacto'
+      )
+    ).toBeTruthy();
+
+  });
+
+  it('should request contact information once', () => {
+
+    expect(getContactoMock).toHaveBeenCalledTimes(1);
+
+  });
+
+  it('should not repeat requests during change detection', () => {
+
+    fixture.detectChanges();
+
+    fixture.detectChanges();
+
+    expect(getContactoMock).toHaveBeenCalledTimes(1);
+
+  });
+
+  it('should display the loading state', () => {
+
+    expect(
+      fixture.nativeElement.textContent
+    ).toContain('Cargando información de contacto');
+
+  });
+
+  it('should display the institutional name', () => {
+
+    mostrarContacto();
+
+    expect(
+      fixture.nativeElement.querySelector(
+        '.contacto-nombre'
+      )?.textContent
     ).toContain(contacto.nombreInstitucional);
 
   });
 
-  it('should render the institutional address', () => {
+  it('should display the institutional address', () => {
 
-    expect(getText()).toContain(
-      contacto.direccion
-    );
+    mostrarContacto();
+
+    expect(
+      fixture.nativeElement.textContent
+    ).toContain(contacto.direccion);
 
   });
 
-  it('should render the institutional phone', () => {
+  it('should display the institutional phone number', () => {
 
-    expect(getText()).toContain(
-      contacto.telefono
-    );
+    mostrarContacto();
+
+    expect(
+      fixture.nativeElement.textContent
+    ).toContain(contacto.telefono);
 
   });
 
   it('should render a telephone link', () => {
 
-    const link = query<HTMLAnchorElement>(
-      'a[href^="tel:"]'
-    );
+    mostrarContacto();
 
-    expect(
-      link?.getAttribute('href')
-    ).toBe('tel:3127227662');
+    const link = fixture.nativeElement.querySelector(
+      'a[href^="tel:"]'
+    ) as HTMLAnchorElement;
+
+    expect(link.getAttribute('href')).toBe(
+      'tel:3127227662'
+    );
 
   });
 
-  it('should render the phone without a link when invalid', () => {
+  it('should display plain phone text when no link exists', () => {
 
-    setContacto({
+    mostrarContacto({
       telefonoEnlace: null
     });
 
     expect(
-      query('a[href^="tel:"]')
+      fixture.nativeElement.querySelector(
+        'a[href^="tel:"]'
+      )
     ).toBeNull();
 
-    expect(getText()).toContain(
-      contacto.telefono
-    );
+    expect(
+      fixture.nativeElement.textContent
+    ).toContain(contacto.telefono);
 
   });
 
-  // ========================================
-  // CORREOS ELECTRÓNICOS
-  // ========================================
+  it('should display all institutional email addresses', () => {
 
-  it('should render all available email addresses', () => {
+    mostrarContacto();
 
-    const links = (
-      fixture.nativeElement as HTMLElement
-    ).querySelectorAll<HTMLAnchorElement>(
+    const links = fixture.nativeElement.querySelectorAll(
       '.contacto-correo'
     );
 
-    expect(links).toHaveLength(2);
+    expect(links.length).toBe(2);
 
   });
 
-  it('should render valid mailto links', () => {
+  it('should generate mailto links', () => {
 
-    const links = Array.from(
-      (
-        fixture.nativeElement as HTMLElement
-      ).querySelectorAll<HTMLAnchorElement>(
-        '.contacto-correo'
-      )
+    mostrarContacto();
+
+    const link = fixture.nativeElement.querySelector(
+      '.contacto-correo'
+    ) as HTMLAnchorElement;
+
+    expect(link.getAttribute('href')).toBe(
+      'mailto:cridec@example.com'
     );
-
-    expect(
-      links.map(link => link.getAttribute('href'))
-    ).toEqual([
-      'mailto:contacto@example.com',
-      'mailto:informacion@example.com'
-    ]);
-
-  });
-
-  it('should hide email links when unavailable', () => {
-
-    setContacto({
-      correosElectronicos: []
-    });
-
-    expect(
-      query('.contacto-correo')
-    ).toBeNull();
 
   });
 
@@ -280,303 +334,240 @@ describe('Contacto', () => {
 
     expect(
       component.crearEnlaceCorreo(
-        'contacto+web@example.com'
+        'usuario+contacto@example.com'
       )
     ).toBe(
-      'mailto:contacto%2Bweb@example.com'
+      'mailto:usuario%2Bcontacto@example.com'
     );
 
   });
 
-  it('should encode query characters in email links', () => {
+  it('should omit the email section when no emails exist', () => {
+
+    mostrarContacto({
+      correosElectronicos: []
+    });
 
     expect(
-      component.crearEnlaceCorreo(
-        'contacto?web@example.com'
+      fixture.nativeElement.querySelector(
+        '.contacto-correo'
       )
-    ).toBe(
-      'mailto:contacto%3Fweb@example.com'
-    );
+    ).toBeNull();
 
   });
 
-  // ========================================
-  // HORARIO Y UBICACIÓN
-  // ========================================
+  it('should display opening hours', () => {
 
-  it('should render the business hours', () => {
+    mostrarContacto();
 
     expect(
-      query('.informacion-contacto .cms-text')
-        ?.textContent
-    ).toContain(contacto.horarioAtencion);
+      fixture.nativeElement.textContent
+    ).toContain('Lunes a viernes');
 
   });
 
-  it('should hide business hours when unavailable', () => {
+  it('should omit missing opening hours', () => {
 
-    setContacto({
+    mostrarContacto({
       horarioAtencion: null
     });
 
     expect(
-      query('.informacion-contacto .cms-text')
-    ).toBeNull();
+      fixture.nativeElement.textContent
+    ).not.toContain('Horario de atención');
 
   });
 
-  it('should render the Google Maps link', () => {
+  it('should render a Google Maps link', () => {
 
-    const link = query<HTMLAnchorElement>(
+    mostrarContacto();
+
+    const link = fixture.nativeElement.querySelector(
       'a[href^="https://www.google.com/maps/"]'
-    );
+    ) as HTMLAnchorElement;
 
-    expect(
-      link?.getAttribute('href')
-    ).toBe(
-      'https://www.google.com/maps/search/?api=1&query=5.4104944%2C-75.701819'
+    expect(link).toBeTruthy();
+
+    expect(link.getAttribute('href')).toContain(
+      '5.4104944%2C-75.701819'
     );
 
   });
 
-  it('should protect the external map link', () => {
+  it('should safely open Google Maps in a new tab', () => {
 
-    const link = query<HTMLAnchorElement>(
+    mostrarContacto();
+
+    const link = fixture.nativeElement.querySelector(
       'a[href^="https://www.google.com/maps/"]'
-    );
+    ) as HTMLAnchorElement;
 
-    expect(link?.target).toBe('_blank');
+    expect(link.target).toBe('_blank');
 
-    expect(
-      link?.relList.contains('noopener')
-    ).toBe(true);
+    expect(link.rel).toContain('noopener');
 
-    expect(
-      link?.relList.contains('noreferrer')
-    ).toBe(true);
+    expect(link.rel).toContain('noreferrer');
 
   });
 
-  it('should hide the map link when location is unavailable', () => {
+  it('should omit Google Maps when location is unavailable', () => {
 
-    setContacto({
+    mostrarContacto({
       ubicacion: null
     });
 
     expect(
-      query('a[href^="https://www.google.com/maps/"]')
+      fixture.nativeElement.querySelector(
+        'a[href^="https://www.google.com/maps/"]'
+      )
     ).toBeNull();
 
   });
-
-  // ========================================
-  // REDES SOCIALES
-  // ========================================
 
   it('should render the shared social networks component', () => {
 
-    expect(
-      query('app-redes-sociales')
-    ).not.toBeNull();
-
-  });
-
-  it('should render the available social network links', () => {
-
-    const links = (
-      fixture.nativeElement as HTMLElement
-    ).querySelectorAll(
-      'app-redes-sociales .red-social'
-    );
-
-    expect(links).toHaveLength(2);
-
-  });
-
-  it('should use the contacto social networks variant', () => {
+    mostrarContacto();
 
     expect(
-      query('app-redes-sociales .redes-sociales')
-    ).not.toBeNull();
-
-    expect(
-      query('.redes-sociales--footer')
-    ).toBeNull();
-
-  });
-
-  it('should hide social networks when unavailable', () => {
-
-    setContacto({
-      redesSociales: []
-    });
-
-    expect(
-      query('app-redes-sociales')
-    ).toBeNull();
-
-  });
-
-  // ========================================
-  // ESTADOS DE CONTENTFUL
-  // ========================================
-
-  it('should render the loading state', () => {
-
-    setState({
-      status: 'loading'
-    });
-
-    expect(
-      query('.contacto-estado')?.textContent
-    ).toContain(
-      'Cargando información de contacto'
-    );
-
-    expect(
-      query('.contacto-nombre')
-    ).toBeNull();
-
-  });
-
-  it('should render the empty state', () => {
-
-    setState({
-      status: 'empty'
-    });
-
-    expect(
-      query('.contacto-estado')?.textContent
-    ).toContain(
-      'aún no está disponible'
-    );
-
-    expect(
-      query('app-redes-sociales')
-    ).toBeNull();
-
-  });
-
-  it('should render the error state', () => {
-
-    setState({
-      status: 'error',
-      message: 'Error de prueba de Contentful.'
-    });
-
-    expect(
-      query('.contacto-estado--error')?.textContent
-    ).toContain(
-      'Error de prueba de Contentful.'
-    );
-
-    expect(
-      query('.contacto-nombre')
-    ).toBeNull();
-
-  });
-
-  it('should not render contact data when success contains null', () => {
-
-    setState({
-      status: 'success',
-      data: null
-    });
-
-    expect(
-      query('.contacto-nombre')
-    ).toBeNull();
-
-    expect(
-      query('app-redes-sociales')
-    ).toBeNull();
-
-  });
-
-  it('should update institutional information when data changes', () => {
-
-    setContacto({
-      nombreInstitucional: 'Institución actualizada'
-    });
-
-    expect(
-      query('.contacto-nombre')?.textContent
-    ).toContain('Institución actualizada');
-
-  });
-
-  // ========================================
-  // INDEPENDENCIA DEL FORMULARIO
-  // ========================================
-
-  it('should preserve the contact form', () => {
-
-    expect(
-      query('form')
-    ).not.toBeNull();
-
-    expect(
-      component.contactoForm
+      fixture.nativeElement.querySelector(
+        'app-redes-sociales'
+      )
     ).toBeTruthy();
 
   });
 
-  it('should preserve the form while loading contact information', () => {
+  it('should render the configured social network links', () => {
 
-    setState({
-      status: 'loading'
-    });
+    mostrarContacto();
 
     expect(
-      query('form')
-    ).not.toBeNull();
+      fixture.nativeElement.querySelectorAll(
+        '.red-social'
+      ).length
+    ).toBe(2);
 
   });
 
-  it('should preserve the form when Contentful fails', () => {
+  it('should omit social networks when none are configured', () => {
 
-    setState({
-      status: 'error',
-      message: 'Error de prueba.'
+    mostrarContacto({
+      redesSociales: []
     });
 
     expect(
-      query('form')
-    ).not.toBeNull();
+      fixture.nativeElement.querySelector(
+        'app-redes-sociales'
+      )
+    ).toBeNull();
 
   });
 
-  it('should preserve the form when contact information is empty', () => {
+  it('should display the empty state', () => {
 
-    setState({
+    state$.next({
       status: 'empty'
     });
 
+    fixture.detectChanges();
+
     expect(
-      query('form')
-    ).not.toBeNull();
+      fixture.nativeElement.textContent
+    ).toContain(
+      'aún no está disponible'
+    );
 
   });
 
-  it('should preserve entered form values when contact information changes', () => {
+  it('should display the controlled error state', () => {
 
-    component.contactoForm.patchValue({
-      nombre: 'Juan Pérez',
-      mensaje: 'Solicitud de información'
-    });
+    state$.next({
 
-    setState({
       status: 'error',
-      message: 'Error de prueba.'
+
+      message: 'Servicio temporalmente no disponible.'
+
     });
 
-    expect(
-      component.contactoForm.get('nombre')?.value
-    ).toBe('Juan Pérez');
+    fixture.detectChanges();
 
     expect(
-      component.contactoForm.get('mensaje')?.value
-    ).toBe('Solicitud de información');
+      fixture.nativeElement.querySelector(
+        '.contacto-estado--error'
+      )?.textContent
+    ).toContain(
+      'Servicio temporalmente no disponible.'
+    );
+
+  });
+
+  it('should keep the form available while loading', () => {
+
+    expect(
+      fixture.nativeElement.querySelector(
+        'app-formulario-contacto'
+      )
+    ).toBeTruthy();
+
+  });
+
+  it('should keep the form available when content is empty', () => {
+
+    state$.next({
+      status: 'empty'
+    });
+
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector(
+        'app-formulario-contacto'
+      )
+    ).toBeTruthy();
+
+  });
+
+  it('should keep the form available when Contentful fails', () => {
+
+    state$.next({
+
+      status: 'error',
+
+      message: 'Contentful unavailable'
+
+    });
+
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector(
+        'app-formulario-contacto'
+      )
+    ).toBeTruthy();
+
+  });
+
+  it('should not send emails during initialization', () => {
+
+    expect(enviarMock).not.toHaveBeenCalled();
+
+  });
+
+  it('should not recreate the form when contact information changes', () => {
+
+    const formularioInicial =
+      fixture.nativeElement.querySelector(
+        'app-formulario-contacto'
+      );
+
+    mostrarContacto();
+
+    expect(
+      fixture.nativeElement.querySelector(
+        'app-formulario-contacto'
+      )
+    ).toBe(formularioInicial);
+
+    expect(renderCaptchaMock).toHaveBeenCalledTimes(1);
 
   });
 

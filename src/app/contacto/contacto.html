@@ -1,242 +1,215 @@
-<div class="container-fluid contacto">
-    <div class="row">
-        <div class="col-md-12 col-sm-12" style="text-align: center;">
-            <h1>CONTACTO</h1>
-        </div>
-    </div>
-    <div class="row">
-        <div class="col-md-8 col-sm-12 mt-5">
-            <h3>Envía directamente un correo electrónico</h3>
-            <p style="font-size: medium; text-align: right;">
-                Con el fin de que pueda conocer mejor tu caso, llena el siguiente formulario y envía la información.
-                En el menor tiempo posible, obtendrás una respuesta vía correo electrónico o comunicación directa al
-                teléfono brindado.
-            </p>
-            <div class="row">
-                <div class="col-md-3"></div>
-                <div class="col-md-6">
-                    <mat-card class="example-card" appearance="outlined">
-                        <mat-card-header>
-                            <mat-card-title>Redacte su solicitud</mat-card-title>
-                        </mat-card-header>
-                        <mat-card-content>
-                            <form [formGroup]="contactoForm" (ngSubmit)="onSubmit()">
-                                <label for="nombre" class=""> Nombre completo </label>
-                                <br>
-                                <input id="nombre" type="text" formControlName="nombre" [ngClass]="{
-                        'input-base': true,
-                        'input-error': isFieldInvalid('nombre'),
-                        'input-valid': !isFieldInvalid('nombre')
-                    }" placeholder="Ej: Juan Pérez" />
-                                @if (isFieldInvalid('nombre')) {
-                                <p class="error-message">
-                                    {{ getFieldError('nombre') }}
-                                </p>
-                                }
-                                <br>
-                                <label for="correo_electronico" class=""> Correo electrónico </label>
-                                <br>
-                                <input id="correo_electronico" type="text" formControlName="correo_electronico"
-                                    [ngClass]="{
-                        'input-base': true,
-                        'input-error': isFieldInvalid('correo_electronico'),
-                        'input-valid': !isFieldInvalid('correo_electronico')
-                    }" placeholder="Ej: juanperez@example.com" />
-                                @if (isFieldInvalid('correo_electronico')) {
-                                <p class="error-message">
-                                    {{ getFieldError('correo_electronico') }}
-                                </p>
-                                }
-                                <br>
-                                <label for="telefono" class=""> Número de celular </label>
-                                <br>
-                                <input id="telefono" type="number" formControlName="telefono" [ngClass]="{
-                        'input-base': true,
-                        'input-error': isFieldInvalid('telefono'),
-                        'input-valid': !isFieldInvalid('telefono')
-                    }" placeholder="Ej: 3101234567" />
-                                @if (isFieldInvalid('telefono')) {
-                                <p class="error-message">
-                                    {{ getFieldError('telefono') }}
-                                </p>
-                                }
-                                <br>
-                                <label for="asunto" class=""> Asunto </label>
-                                <br>
-                                <input id="asunto" type="text" formControlName="asunto" [ngClass]="{
-                        'input-base': true,
-                        'input-error': isFieldInvalid('asunto'),
-                        'input-valid': !isFieldInvalid('asunto')
-                    }" placeholder="Ej: Solicitud de información" />
-                                @if (isFieldInvalid('asunto')) {
-                                <p class="error-message">
-                                    {{ getFieldError('asunto') }}
-                                </p>
-                                }
-                                <br>
-                                <label for="mensaje" class=""> Mensaje o solicitud </label>
-                                <br>
-                                <textarea id="mensaje" formControlName="mensaje" rows="4" placeholder="Mensaje">
-                            </textarea>
-                                @if (isFieldInvalid('mensaje')) {
-                                <p class="error-message">
-                                    {{ getFieldError('mensaje') }}
-                                </p>
-                                }
-                                <button class="button-purple" type="submit">Envíe su solicitud</button>
-                            </form>
-                        </mat-card-content>
-                    </mat-card>
-                </div>
-                <div class="col-md-3"></div>
-            </div>
-        </div>
-        <div class="col-md-4 col-sm-12 mt-5 informacion-contacto">
+<section class="contacto">
 
-            @if (contactoState$ | async; as state) {
+  <div class="container">
 
-            @switch (state.status) {
+    <header class="contacto-encabezado">
+
+      <h1>Contáctanos</h1>
+
+      <p>
+        Estamos para escucharte y atender tus solicitudes.
+      </p>
+
+    </header>
+
+    <div class="contacto-grid">
+
+      <aside
+        class="informacion-contacto"
+        aria-label="Información institucional de contacto">
+
+        <h2 class="contacto-titulo-informacion">
+
+          Información de contacto
+
+        </h2>
+
+        @if (contactoState$ | async; as state) {
+
+          @switch (state.status) {
 
             @case ('loading') {
 
-            <div class="contacto-estado" role="status">
+              <div
+                class="contacto-estado"
+                role="status">
 
-                <div class="spinner-border spinner-border-sm" aria-hidden="true">
-                </div>
+                <span
+                  class="spinner-border spinner-border-sm"
+                  aria-hidden="true">
+                </span>
 
-                <p>Cargando información de contacto...</p>
+                Cargando información de contacto...
 
-            </div>
+              </div>
 
             }
 
             @case ('error') {
 
-            <div class="contacto-estado contacto-estado--error" role="alert">
+              <div
+                class="contacto-estado contacto-estado--error"
+                role="alert">
 
                 <p>{{ state.message }}</p>
 
                 <p>
-                    Puedes intentar recargar la página.
+                  Puedes utilizar el formulario de contacto
+                  o recargar la página.
                 </p>
 
-            </div>
+              </div>
 
             }
 
             @case ('empty') {
 
-            <p class="contacto-estado">
+              <div
+                class="contacto-estado"
+                role="status">
+
                 La información institucional de contacto
                 aún no está disponible.
-            </p>
+
+              </div>
 
             }
 
             @case ('success') {
 
-            @if (state.data; as contacto) {
+              @if (state.data; as contacto) {
 
-            <h2 class="contacto-nombre">
-                {{ contacto.nombreInstitucional }}
-            </h2>
+                <h2 class="contacto-nombre">
 
-            <div class="contacto-dato">
+                  {{ contacto.nombreInstitucional }}
 
-                <h3>Dirección</h3>
+                </h2>
 
-                <p>{{ contacto.direccion }}</p>
+                <div class="contacto-dato">
 
-                @if (crearUrlGoogleMaps(contacto.ubicacion); as urlMapa) {
+                  <h3>Dirección</h3>
 
-                <a class="contacto-enlace" [href]="urlMapa" target="_blank" rel="noopener noreferrer">
+                  <p>{{ contacto.direccion }}</p>
 
-                    Ver ubicación en Google Maps
+                  @if (
+                    crearUrlGoogleMaps(contacto.ubicacion);
+                    as urlMaps
+                  ) {
 
-                    <i class="bi bi-box-arrow-up-right" aria-hidden="true">
-                    </i>
+                    <a
+                      class="contacto-enlace"
+                      [href]="urlMaps"
+                      target="_blank"
+                      rel="noopener noreferrer">
 
-                </a>
+                      Ver en Google Maps
+
+                      <i
+                        class="bi bi-box-arrow-up-right"
+                        aria-hidden="true">
+                      </i>
+
+                    </a>
+
+                  }
+
+                </div>
+
+                <div class="contacto-dato">
+
+                  <h3>Teléfono</h3>
+
+                  @if (contacto.telefonoEnlace) {
+
+                    <a
+                      class="contacto-enlace"
+                      [href]="'tel:' + contacto.telefonoEnlace">
+
+                      {{ contacto.telefono }}
+
+                    </a>
+
+                  } @else {
+
+                    <p>{{ contacto.telefono }}</p>
+
+                  }
+
+                </div>
+
+                @if (contacto.correosElectronicos.length) {
+
+                  <div class="contacto-dato">
+
+                    <h3>Correo electrónico</h3>
+
+                    @for (
+                      correo of contacto.correosElectronicos;
+                      track correo
+                    ) {
+
+                      <a
+                        class="contacto-enlace contacto-correo"
+                        [href]="crearEnlaceCorreo(correo)">
+
+                        {{ correo }}
+
+                      </a>
+
+                    }
+
+                  </div>
 
                 }
 
-            </div>
+                @if (contacto.horarioAtencion) {
 
-            <div class="contacto-dato">
+                  <div class="contacto-dato">
 
-                <h3>Teléfono</h3>
+                    <h3>Horario de atención</h3>
 
-                @if (contacto.telefonoEnlace; as telefono) {
+                    <p class="cms-text">
 
-                <a class="contacto-enlace" [href]="'tel:' + telefono">
+                      {{ contacto.horarioAtencion }}
 
-                    {{ contacto.telefono }}
+                    </p>
 
-                </a>
-
-                } @else {
-
-                <p>{{ contacto.telefono }}</p>
+                  </div>
 
                 }
 
-            </div>
+                @if (contacto.redesSociales.length) {
 
-            @if (contacto.correosElectronicos.length > 0) {
+                  <div class="contacto-dato contacto-redes">
 
-            <div class="contacto-dato">
+                    <h3>Síguenos</h3>
 
-                <h3>Correo electrónico</h3>
+                    <app-redes-sociales
+                      [redes]="contacto.redesSociales"
+                      variante="contacto"/>
 
-                @for (
-                correo of contacto.correosElectronicos;
-                track correo
-                ) {
-
-                <a class="contacto-enlace contacto-correo" [href]="crearEnlaceCorreo(correo)">
-
-                    {{ correo }}
-
-                </a>
+                  </div>
 
                 }
 
-            </div>
+              }
 
             }
 
-            @if (contacto.horarioAtencion; as horario) {
+          }
 
-            <div class="contacto-dato">
+        }
 
-                <h3>Horario de atención</h3>
+      </aside>
 
-                <p class="cms-text">{{ horario }}</p>
+      <div class="contacto-formulario">
 
-            </div>
+        <app-formulario-contacto/>
 
-            }
+      </div>
 
-            @if (contacto.redesSociales.length > 0) {
-
-            <div class="contacto-dato">
-
-                <h3>Síguenos</h3>
-
-                <app-redes-sociales [redes]="contacto.redesSociales" variante="contacto" />
-
-            </div>
-
-            }
-
-            }
-
-            }
-
-            }
-
-            }
-
-        </div>
     </div>
-</div>
+
+  </div>
+
+</section>
