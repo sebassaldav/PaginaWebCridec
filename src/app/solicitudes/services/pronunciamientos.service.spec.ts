@@ -187,6 +187,95 @@ describe('PronunciamientosService', () => {
     });
   });
 
+  it('debe transformar un asset PDF conservando su tipo MIME y URL', async () => {
+    const pdfAsset = {
+      ...asset,
+      sys: {
+        ...asset.sys,
+        id: 'documento-pdf-1',
+      },
+      fields: {
+        ...asset.fields,
+        title: 'Documento oficial PDF',
+        file: {
+          url: '//assets.ctfassets.net/space/pronunciamiento.pdf',
+          contentType: 'application/pdf',
+          details: {},
+        },
+      },
+    };
+
+    contentfulMock.getEntry.mockReturnValue(
+      of({
+        ...entry,
+        fields: {
+          ...entry.fields,
+          imagenPronunciamiento: pdfAsset,
+        },
+      }),
+    );
+
+    const state = await lastValueFrom(
+      service.getPronunciamientoDetalle('pronunciamiento-1'),
+    );
+
+    expect(state).toMatchObject({
+      status: 'success',
+      data: {
+        imagen: {
+          id: 'documento-pdf-1',
+          url: 'https://assets.ctfassets.net/space/pronunciamiento.pdf',
+          titulo: 'Documento oficial PDF',
+          contentType: 'application/pdf',
+        },
+      },
+    });
+
+    if (state.status === 'success') {
+      expect(state.data.imagen?.ancho).toBeUndefined();
+      expect(state.data.imagen?.alto).toBeUndefined();
+    }
+  });
+
+  it('debe conservar el tipo MIME de otros assets sin dimensiones de imagen', async () => {
+    const otherAsset = {
+      ...asset,
+      fields: {
+        ...asset.fields,
+        file: {
+          url: '//assets.ctfassets.net/space/documento.docx',
+          contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          details: {},
+        },
+      },
+    };
+
+    contentfulMock.getEntry.mockReturnValue(
+      of({
+        ...entry,
+        fields: {
+          ...entry.fields,
+          imagenPronunciamiento: otherAsset,
+        },
+      }),
+    );
+
+    const state = await lastValueFrom(
+      service.getPronunciamientoDetalle('pronunciamiento-1'),
+    );
+
+    expect(state).toMatchObject({
+      status: 'success',
+      data: {
+        imagen: {
+          url: 'https://assets.ctfassets.net/space/documento.docx',
+          contentType:
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        },
+      },
+    });
+  });
+
   it('debe manejar un asset no resuelto', async () => {
     contentfulMock.getEntry.mockReturnValue(
       of({

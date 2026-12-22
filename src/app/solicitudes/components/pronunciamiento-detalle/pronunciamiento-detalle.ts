@@ -2,6 +2,8 @@ import { AsyncPipe } from '@angular/common';
 
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 
 import { BehaviorSubject, switchMap } from 'rxjs';
@@ -27,6 +29,8 @@ import { getContentfulImageUrl } from '../../../shared/utils/contentful-image.ut
 })
 export class PronunciamientoDetalle {
   private readonly pronunciamientosService = inject(PronunciamientosService);
+
+  private readonly sanitizer = inject(DomSanitizer);
 
   private readonly data = inject<PronunciamientoDialogData>(MAT_DIALOG_DATA);
 
@@ -56,6 +60,40 @@ export class PronunciamientoDetalle {
 
   isImage(imagen: MediaAsset | null): imagen is MediaAsset {
     return !!imagen?.contentType.startsWith('image/');
+  }
+
+  isPdf(imagen: MediaAsset | null): imagen is MediaAsset {
+    return imagen?.contentType === 'application/pdf';
+  }
+
+  /**
+   * Only embeds HTTPS assets delivered by Contentful's asset CDN.
+   * Angular requires a SafeResourceUrl for iframe src values.
+   */
+  getPdfAssetUrl(imagen: MediaAsset | null): string | null {
+    if (!this.isPdf(imagen)) {
+      return null;
+    }
+
+    try {
+      const url = new URL(imagen.url);
+      const isContentfulCdn =
+        url.hostname === 'ctfassets.net' || url.hostname.endsWith('.ctfassets.net');
+
+      if (url.protocol !== 'https:' || !isContentfulCdn || url.username || url.password) {
+        return null;
+      }
+
+      return url.href;
+    } catch {
+      return null;
+    }
+  }
+
+  getTrustedPdfUrl(imagen: MediaAsset | null): SafeResourceUrl | null {
+    const url = this.getPdfAssetUrl(imagen);
+
+    return url ? this.sanitizer.bypassSecurityTrustResourceUrl(url) : null;
   }
 
   onImageError(url: string): void {

@@ -186,43 +186,81 @@ describe('PronunciamientoDetalle', () => {
     expect(link.rel).toContain('noopener');
   });
 
-  it('debe manejar una imagen no disponible', () => {
-    render({
-      status: 'success',
-      data: {
-        ...pronunciamiento,
-        imagen: null,
-      },
-    });
+  it('debe mostrar un PDF en el visor integrado y ofrecer abrirlo aparte', () => {
+    const pdfUrl = 'https://assets.ctfassets.net/space/pronunciamiento.pdf';
 
-    expect(
-      fixture.nativeElement.querySelector('.poster-image'),
-    ).toBeNull();
-
-    expect(fixture.nativeElement.textContent).toContain(
-      'No fue posible visualizar la imagen',
-    );
-  });
-
-  it('debe rechazar assets que no sean imágenes', () => {
     render({
       status: 'success',
       data: {
         ...pronunciamiento,
         imagen: {
           ...pronunciamiento.imagen!,
+          url: pdfUrl,
+          contentType: 'application/pdf',
+        },
+      },
+    });
+
+    const viewer: HTMLIFrameElement =
+      fixture.nativeElement.querySelector('.pdf-viewer');
+
+    const link: HTMLAnchorElement =
+      fixture.nativeElement.querySelector('.original-link');
+
+    expect(viewer).not.toBeNull();
+    expect(viewer.src).toBe(pdfUrl);
+    expect(viewer.title).toBe('Documento PDF: Pronunciamiento oficial');
+    expect(link.href).toBe(pdfUrl);
+    expect(link.target).toBe('_blank');
+    expect(link.rel).toContain('noopener');
+    expect(fixture.nativeElement.querySelector('.poster-image')).toBeNull();
+  });
+
+  it('no debe incrustar documentos PDF alojados fuera del CDN de Contentful', () => {
+    render({
+      status: 'success',
+      data: {
+        ...pronunciamiento,
+        imagen: {
+          ...pronunciamiento.imagen!,
+          url: 'https://example.com/documento.pdf',
           contentType: 'application/pdf',
         },
       },
     });
 
     expect(
-      fixture.nativeElement.querySelector('.poster-image'),
+      fixture.nativeElement.querySelector('.pdf-viewer'),
+    ).toBeNull();
+
+    expect(fixture.nativeElement.textContent).toContain(
+      'dirección segura de Contentful',
+    );
+  });
+
+  it('debe mostrar un estado no compatible para otros tipos de archivo', () => {
+    render({
+      status: 'success',
+      data: {
+        ...pronunciamiento,
+        imagen: {
+          ...pronunciamiento.imagen!,
+          contentType: 'application/msword',
+        },
+      },
+    });
+
+    expect(
+      fixture.nativeElement.querySelector('.pdf-viewer'),
     ).toBeNull();
 
     expect(
-      fixture.nativeElement.querySelector('.original-link'),
+      fixture.nativeElement.querySelector('.poster-image'),
     ).toBeNull();
+
+    expect(fixture.nativeElement.textContent).toContain(
+      'formato compatible',
+    );
   });
 
   it('debe manejar errores de carga de imagen', () => {
