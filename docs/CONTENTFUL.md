@@ -102,6 +102,19 @@ Symbol = texto corto; Text = texto largo plano; Integer = entero; Date = fecha; 
 | `cantidadMunicipios` | Symbol | Sí | — |
 | `poblacionIndigena` | Symbol | Sí | — |
 
+### `emisoras` (nuevo Content Type propuesto)
+
+| Campo | Tipo | Obligatorio | Uso en la interfaz |
+|---|---|---|---|
+| `nombreEmisora` | Symbol | Sí | Nombre visible de la emisora |
+| `logoEmisora` | Link → Asset | No | Logo de la emisora; se muestra un icono alternativo si falta |
+| `urlEmisora` | Symbol | Sí | Enlace externo que abre al hacer clic en la tarjeta |
+| `ubicacion` | Symbol | No | Ciudad, municipio o territorio |
+| `orden` | Integer | No | Orden ascendente de las tarjetas |
+| `activa` | Boolean | No | Permite ocultar una emisora; si no tiene valor, se considera activa |
+
+El componente Angular `EmisorasTerritorio` consume las entradas publicadas de este Content Type desde la página de contacto. Publicar también el Asset del logo. El enlace se normaliza a HTTPS y las entradas con URL inválida no se muestran. Se recomienda configurar `activa` con valor predeterminado `true` y `orden` con valor predeterminado `0`.
+
 ### `informacionContacto`
 
 | Campo | Tipo | Obligatorio | Restricciones declaradas |
