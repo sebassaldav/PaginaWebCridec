@@ -35,6 +35,13 @@
   gap: 2rem;
 }
 
+.contacto-columna-izquierda {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 1rem;
+}
+
 .informacion-contacto {
   min-width: 0;
   padding: 2rem;

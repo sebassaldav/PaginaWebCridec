@@ -1,0 +1,107 @@
+
+@if (emisorasState$ | async; as state) {
+  @if (state.status === 'success' && state.data.length > 0) {
+    <section
+      class="emisoras-territorio"
+      aria-labelledby="emisoras-territorio-titulo">
+
+      <header class="emisoras-encabezado">
+        <span class="emisoras-icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect
+              x="3" y="7" width="18" height="14" rx="2"
+              stroke="currentColor" stroke-width="1.7" />
+            <path
+              d="M7 7 17 3M7 12h10M7 16h5"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round" />
+            <circle cx="17" cy="16" r="1" fill="currentColor" />
+          </svg>
+        </span>
+
+        <div class="emisoras-introduccion">
+          <h2 id="emisoras-territorio-titulo">
+            Radios de nuestros territorios
+          </h2>
+          <p>
+            También puedes escuchar las señales de las radios
+            de nuestros territorios.
+          </p>
+        </div>
+      </header>
+
+      <div class="emisoras-listado">
+        @for (emisora of state.data; track emisora.id) {
+          <a
+            class="emisora-tarjeta"
+            [href]="emisora.url"
+            target="_blank"
+            rel="noopener noreferrer"
+            [attr.aria-label]="'Visitar ' + emisora.nombre + ' en una nueva pestaña'">
+
+            <span class="emisora-logo">
+              @if (emisora.logo; as logo) {
+                <img
+                  [src]="logo.url"
+                  [alt]="logo.descripcion || logo.titulo || emisora.nombre"
+                  loading="lazy" />
+              } @else {
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect
+                    x="3" y="7" width="18" height="14" rx="2"
+                    stroke="currentColor" stroke-width="1.7" />
+                  <path
+                    d="M7 7 17 3M7 12h10"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round" />
+                </svg>
+              }
+            </span>
+
+            <span class="emisora-informacion">
+              <span class="emisora-nombre">
+                {{ emisora.nombre }}
+              </span>
+
+              @if (emisora.ubicacion) {
+                <span class="emisora-ubicacion">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linejoin="round" />
+                    <circle
+                      cx="12" cy="10" r="2.5"
+                      stroke="currentColor" stroke-width="1.8" />
+                  </svg>
+                  <span>{{ emisora.ubicacion }}</span>
+                </span>
+              }
+            </span>
+
+            <span class="emisora-enlace">
+              <span>Visitar emisora</span>
+
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M14 4h6v6M20 4l-9 9"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round" />
+                <path
+                  d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round" />
+              </svg>
+            </span>
+          </a>
+        }
+      </div>
+    </section>
+  }
+}
