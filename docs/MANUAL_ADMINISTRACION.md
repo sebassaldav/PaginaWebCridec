@@ -8,7 +8,7 @@
 2. Seleccionar el espacio CRIDEC y entorno master.
 3. Abrir Content y elegir el tipo de contenido.
 4. Crear o editar la entrada; completar los campos obligatorios.
-5. Para imágenes, seleccionar un recurso existente o cargarlo en Media, asignar título y descripción y publicarlo.
+5. Para imágenes o documentos PDF, seleccionar un recurso existente o cargarlo en Media, asignar título y descripción y publicarlo. En Pronunciamientos se admiten imágenes y PDF; se recomienda PDF cuando el contenido sea un documento de varias páginas.
 6. Guardar como borrador para revisión o seleccionar Publish para publicar.
 7. Abrir https://pagina-cridec.web.app y recargar la sección correspondiente.
 
@@ -26,7 +26,7 @@ Los nombres de botones pueden variar según idioma o versión de la consola. No 
 | Consejerías | Cargar imagen oficial con nombre, consejero y vigencia; añadir descripción |
 | Logo | Actualizar el recurso de la entrada institucional vigente |
 | Noticias | Crear titular, resumen corto, contenido largo, imagen principal, fecha y categoría; añadir multimedia si aplica |
-| Pronunciamientos | Crear nombre y cargar imagen legible del pronunciamiento |
+| Pronunciamientos | Crear el nombre y cargar una imagen legible o un documento PDF del pronunciamiento; publicar ambos recursos y la entrada |
 | Videoteca | Copiar enlace de YouTube, añadir título y descripción opcional |
 | Fototeca | Crear una entrada por fotografía con actividad, descripción y autor opcional |
 | Contacto | Actualizar nombre institucional, dirección, teléfono, correos, horario, ubicación y enlaces sociales |

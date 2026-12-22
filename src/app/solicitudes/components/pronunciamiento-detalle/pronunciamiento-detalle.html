@@ -29,44 +29,60 @@
             {{ state.data.nombre }}
         </h3>
 
-        @if (getPosterUrl(state.data.imagen); as posterUrl) {
-
-        <figure class="poster-container">
-            <img class="poster-image" [src]="posterUrl" [alt]="state.data.nombre" decoding="async"
-                (error)="onImageError(posterUrl)" />
-        </figure>
-
-        } @else {
-
-        <div class="cms-state cms-state-error" role="status">
-            <i class="bi bi-image" aria-hidden="true"></i>
-
-            <p>
-                No fue posible visualizar la imagen del pronunciamiento.
-            </p>
-
-            <button type="button" class="retry-button" (click)="retry()">
-                Reintentar
-            </button>
-        </div>
-
-        }
-
         @if (isImage(state.data.imagen)) {
 
-        <div class="poster-original">
-            <a [href]="state.data.imagen.url" target="_blank" rel="noopener noreferrer" class="original-link">
-                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+            @if (getPosterUrl(state.data.imagen); as posterUrl) {
+            <figure class="poster-container">
+                <img class="poster-image" [src]="posterUrl" [alt]="state.data.nombre" decoding="async"
+                    (error)="onImageError(posterUrl)" />
+            </figure>
+            } @else {
+            <div class="cms-state cms-state-error" role="status">
+                <i class="bi bi-image" aria-hidden="true"></i>
+                <p>No fue posible visualizar la imagen del pronunciamiento.</p>
+                <button type="button" class="retry-button" (click)="retry()">Reintentar</button>
+            </div>
+            }
 
-                Ver imagen original
-            </a>
+            <div class="poster-original">
+                <a [href]="state.data.imagen.url" target="_blank" rel="noopener noreferrer" class="original-link">
+                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                    Ver imagen original
+                </a>
+                <p>Abre la imagen en una nueva pestaña para consultar el pronunciamiento en su resolución original.</p>
+            </div>
 
-            <p>
-                Abre la imagen en una nueva pestaña para consultar
-                el pronunciamiento en su resolución original.
-            </p>
+        } @else if (isPdf(state.data.imagen)) {
+
+            @if (getTrustedPdfUrl(state.data.imagen); as pdfUrl) {
+            <section class="pdf-section" aria-label="Documento del pronunciamiento">
+                <div class="pdf-container">
+                    <iframe class="pdf-viewer" [src]="pdfUrl"
+                        [title]="'Documento PDF: ' + state.data.nombre">
+                    </iframe>
+                </div>
+
+                <div class="poster-original">
+                    <a [href]="getPdfAssetUrl(state.data.imagen)" target="_blank" rel="noopener noreferrer"
+                        class="original-link">
+                        <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                        Abrir PDF en una nueva pestaña
+                    </a>
+                    <p>Si el documento no se muestra en este visor, ábrelo directamente en una nueva pestaña.</p>
+                </div>
+            </section>
+            } @else {
+            <div class="cms-state cms-state-error" role="alert">
+                <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+                <p>No fue posible cargar el documento PDF desde una dirección segura de Contentful.</p>
+            </div>
+            }
+
+        } @else {
+        <div class="cms-state cms-state-error" role="status">
+            <i class="bi bi-file-earmark-x" aria-hidden="true"></i>
+            <p>El recurso de este pronunciamiento no tiene un formato compatible. Contacta al administrador.</p>
         </div>
-
         }
 
     </article>

@@ -131,3 +131,10 @@ npx ng test --watch=false --include src/app/home/home.spec.ts
 ```
 
 Para cada despliegue, repetir las ocho rutas con recarga directa, comprobar contenidos y ejecutar envíos controlados con y sin teléfono, verificando Gmail. Registrar fecha, commit, resultado y evidencias sin datos personales innecesarios.
+
+
+## Cambio de visualización de Pronunciamientos (22/12/2026)
+
+Se incorporó soporte para mostrar documentos PDF en el detalle de Pronunciamientos, conservando la visualización optimizada de imágenes. El visor PDF ofrece también un enlace para abrir el documento en una pestaña nueva. La URL incrustada se valida para aceptar únicamente HTTPS desde dominios de entrega de Contentful.
+
+Las pruebas del componente cubren el visor PDF, el enlace externo, el rechazo de dominios ajenos a Contentful y los tipos de archivo no compatibles. Las pruebas de `PronunciamientosService` verifican que el servicio conserva el MIME y la URL de los Assets PDF (sin asumir dimensiones de imagen) y mantiene el mapeo de imágenes. **Las pruebas y el build deben ejecutarse en el entorno local antes de desplegar esta versión**; los resultados históricos de la tabla anterior no representan una ejecución de este cambio.
