@@ -88,7 +88,7 @@ Symbol = texto corto; Text = texto largo plano; Integer = entero; Date = fecha; 
 | Campo | Tipo | Obligatorio | Restricciones declaradas |
 |---|---|---|---|
 | `nombrePronunciamiento` | Symbol | Sí | — |
-| `imagenPronunciamiento` | Link → Asset | Sí | — |
+| `imagenPronunciamiento` | Link → Asset | Sí | — (sin restricción MIME declarada) |
 
 ### `presentacionHome`
 
@@ -119,6 +119,6 @@ Symbol = texto corto; Text = texto largo plano; Integer = entero; Date = fecha; 
 
 ## Reglas editoriales y consumo
 
-Inicio usa presentación y banners; el esquema exige ambos banners aunque la interfaz tolera ausencias. Logo e información de contacto seleccionan una entrada reciente; mantener una única entrada institucional vigente evita ambigüedad. Historia admite varias fotografías. Fototeca usa una fotografía por entrada. Consejerías utiliza la imagen oficial con nombre, consejero y vigencia; no existen campos separados para esos datos. Pronunciamientos utiliza nombre e imagen. Noticias usa fecha editorial y categoría predefinida; multimedia adicional es opcional. Videoteca utiliza enlaces YouTube compatibles, no archivos de video subidos directamente.
+Inicio usa presentación y banners; el esquema exige ambos banners aunque la interfaz tolera ausencias. Logo e información de contacto seleccionan una entrada reciente; mantener una única entrada institucional vigente evita ambigüedad. Historia admite varias fotografías. Fototeca usa una fotografía por entrada. Consejerías utiliza la imagen oficial con nombre, consejero y vigencia; no existen campos separados para esos datos. Pronunciamientos utiliza nombre y un recurso Asset obligatorio. La interfaz admite imágenes y documentos PDF; la exportación del modelo no declara una restricción MIME para `imagenPronunciamiento`. Noticias usa fecha editorial y categoría predefinida; multimedia adicional es opcional. Videoteca utiliza enlaces YouTube compatibles, no archivos de video subidos directamente.
 
 Publicar también los recursos enlazados. Los borradores no se entregan por CDA; una edición sin publicar conserva la versión publicada anterior. La propagación está sujeta a caché. Las cuotas son compartidas por las claves del mismo espacio/plan según las condiciones del proveedor.
