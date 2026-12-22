@@ -24,13 +24,18 @@ import {
   FormularioContacto
 } from './components/formulario-contacto/formulario-contacto';
 
+import {
+  EmisorasTerritorio
+} from './components/emisoras-territorio/emisoras-territorio';
+
 @Component({
   selector: 'app-contacto',
   standalone: true,
   imports: [
     AsyncPipe,
     RedesSociales,
-    FormularioContacto
+    FormularioContacto,
+    EmisorasTerritorio
   ],
   templateUrl: './contacto.html',
   styleUrl: './contacto.scss',
