@@ -50,9 +50,8 @@
 
             @if (video.descripcion) {
 
-            <p class="cms-text">
-                {{ video.descripcion }}
-            </p>
+            <div class="cms-text" [innerHTML]="video.descripcion | markdown">
+            </div>
 
             }
 

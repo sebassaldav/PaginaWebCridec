@@ -27,7 +27,7 @@ export class ConsejeriasService {
       .getEntries<ConsejeriaSkeleton>({
         content_type: 'consejerias',
 
-        order: ['fields.nombreConsejeria', 'sys.id'],
+        order: ['fields.orden', 'sys.id'],
 
         include: 1,
 

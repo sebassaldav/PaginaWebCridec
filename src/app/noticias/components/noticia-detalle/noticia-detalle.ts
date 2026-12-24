@@ -16,10 +16,12 @@ import { getContentfulImageUrl } from '../../../shared/utils/contentful-image.ut
 
 import { getNewsCategoryClass } from '../../../shared/utils/news-category.util';
 
+import { MarkdownPipe } from '../../../shared/pipes/markdown.pipe';
+
 @Component({
   selector: 'app-noticia-detalle',
 
-  imports: [AsyncPipe, DatePipe, MatDialogModule],
+  imports: [AsyncPipe, DatePipe, MatDialogModule, MarkdownPipe],
 
   templateUrl: './noticia-detalle.html',
 

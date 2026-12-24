@@ -14,6 +14,8 @@ import { getContentfulImageUrl } from '../../../shared/utils/contentful-image.ut
 
 import { createSpanishPaginatorIntl } from '../../../shared/config/paginator-intl';
 
+import { MarkdownPipe } from '../../../shared/pipes/markdown.pipe';
+
 interface FototecaPagination {
   readonly pageIndex: number;
 
@@ -25,7 +27,7 @@ interface FototecaPagination {
 @Component({
   selector: 'app-fototeca',
   standalone: true,
-  imports: [AsyncPipe, MatPaginatorModule],
+  imports: [AsyncPipe, MatPaginatorModule, MarkdownPipe],
   providers: [
     {
       provide: MatPaginatorIntl,

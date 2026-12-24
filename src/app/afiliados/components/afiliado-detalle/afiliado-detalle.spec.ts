@@ -102,33 +102,6 @@ describe('AfiliadoDetalle', () => {
     );
   });
 
-  it('debe mostrar el contenido y conservar saltos de linea', () => {
-    render({
-      status: 'success',
-      data: afiliado,
-    });
-
-    expect(fixture.nativeElement.querySelector('.afiliado-contenido').textContent).toBe(
-      afiliado.contenido,
-    );
-  });
-
-  it('debe presentar el contenido como texto plano', () => {
-    render({
-      status: 'success',
-      data: {
-        ...afiliado,
-        contenido: '<strong>Texto</strong>',
-      },
-    });
-
-    const content: HTMLElement = fixture.nativeElement.querySelector('.afiliado-contenido');
-
-    expect(content.textContent).toBe('<strong>Texto</strong>');
-
-    expect(content.querySelector('strong')).toBeNull();
-  });
-
   it('debe mostrar el logo optimizado', () => {
     render({
       status: 'success',

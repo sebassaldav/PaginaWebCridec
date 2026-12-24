@@ -34,7 +34,8 @@
                 Historia
             </h3>
 
-            <div class="historia-text cms-text">{{ historia.contenido }}</div>
+            <div class="historia-text cms-text" [innerHTML]="historia.contenido | markdown">
+            </div>
 
         </article>
 
@@ -250,8 +251,7 @@
                                     'mv-heading-' + item.id
                                 " role="region">
 
-                            <div class="accordion-body cms-text">
-                                {{ item.contenido }}
+                            <div class="accordion-body cms-text" [innerHTML]="item.contenido | markdown">
                             </div>
 
                         </div>
@@ -398,7 +398,8 @@
                     {{ principio.nombre }}
                 </h3>
 
-                <div class="principio-text cms-text">{{ principio.contenido }}</div>
+                <div class="principio-text cms-text" [innerHTML]="principio.contenido | markdown">
+                </div>
 
             </div>
 

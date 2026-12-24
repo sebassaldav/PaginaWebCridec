@@ -14,6 +14,7 @@ export interface ConsejeriaSkeleton extends EntrySkeletonType {
     nombreConsejeria: EntryFieldTypes.Symbol;
     imagenConsejeria: EntryFieldTypes.AssetLink;
     descripcionConsejeria: EntryFieldTypes.Text;
+    orden?: EntryFieldTypes.Integer;
   };
 }
 

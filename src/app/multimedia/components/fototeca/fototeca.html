@@ -70,9 +70,8 @@
                     {{ fotografia.nombreActividad }}
                 </h3>
 
-                <p class="photo-description cms-text">
-                    {{ fotografia.descripcion }}
-                </p>
+                <div class="photo-description cms-text" [innerHTML]="fotografia.descripcion | markdown">
+                </div>
 
                 @if (fotografia.autor) {
 

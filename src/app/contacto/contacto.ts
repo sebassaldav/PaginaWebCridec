@@ -28,6 +28,8 @@ import {
   EmisorasTerritorio
 } from './components/emisoras-territorio/emisoras-territorio';
 
+import { MarkdownPipe } from '../shared/pipes/markdown.pipe';
+
 @Component({
   selector: 'app-contacto',
   standalone: true,
@@ -35,7 +37,8 @@ import {
     AsyncPipe,
     RedesSociales,
     FormularioContacto,
-    EmisorasTerritorio
+    EmisorasTerritorio,
+    MarkdownPipe
   ],
   templateUrl: './contacto.html',
   styleUrl: './contacto.scss',

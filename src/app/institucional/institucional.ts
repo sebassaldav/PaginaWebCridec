@@ -24,9 +24,11 @@ import {
   getContentfulImageUrl,
 } from '../shared/utils/contentful-image.util';
 
+import { MarkdownPipe } from '../shared/pipes/markdown.pipe';
+
 @Component({
   selector: 'app-institucional',
-  imports: [AsyncPipe],
+  imports: [AsyncPipe, MarkdownPipe],
   templateUrl: './institucional.html',
   styleUrl: './institucional.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -73,10 +73,7 @@
 
                     <div class="about-text">
 
-                        <div class="presentation-text cms-text">
-
-                            {{ presentacion.contenido }}
-
+                        <div class="presentation-text cms-text" [innerHTML]="presentacion.contenido | markdown">
                         </div>
 
                         <div class="presentation-action">

@@ -78,12 +78,10 @@
 
         }
 
-        <p class="news-summary cms-text">
-            {{ noticia.resumen }}
-        </p>
+        <div class="news-summary cms-text" [innerHTML]="noticia.resumen | markdown">
+        </div>
 
-        <div class="news-content cms-text">
-            {{ noticia.contenido }}
+        <div class="news-content cms-text" [innerHTML]="noticia.contenido | markdown">
         </div>
 
         @let imagenes =
