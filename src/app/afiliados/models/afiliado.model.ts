@@ -9,6 +9,7 @@ export interface AfiliadoSkeleton extends EntrySkeletonType {
     nombreAfiliado: EntryFieldTypes.Symbol;
     logo: EntryFieldTypes.AssetLink;
     contenido: EntryFieldTypes.Text;
+    orden?: EntryFieldTypes.Integer;
   };
 }
 

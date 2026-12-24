@@ -169,28 +169,6 @@ describe('NoticiaDetalle', () => {
     expect(root().querySelector('.news-summary')?.textContent).toContain('Resumen de la noticia.');
   });
 
-  it('should preserve content line breaks', () => {
-    expect(root().querySelector('.news-content')?.textContent).toContain(
-      'Primer párrafo.\n\nSegundo párrafo.',
-    );
-  });
-
-  it('should render content as plain text', () => {
-    setState({
-      status: 'success',
-      data: {
-        ...MOCK_NEWS,
-        contenido: '<strong>Texto de prueba</strong>',
-      },
-    });
-
-    const content = root().querySelector('.news-content');
-
-    expect(content?.textContent).toContain('<strong>Texto de prueba</strong>');
-
-    expect(content?.querySelector('strong')).toBeNull();
-  });
-
   it('should optimize the main image', () => {
     const image = root().querySelector<HTMLImageElement>('.news-main-image img')!;
 

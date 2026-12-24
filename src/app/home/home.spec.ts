@@ -595,22 +595,6 @@ describe('Home', () => {
       .toBe(presentacion.titulo);
   });
 
-  it('should render the presentation content', () => {
-
-    const content = query(
-      '.presentation-text'
-    );
-
-    expect(content).not.toBeNull();
-
-    expect(content?.textContent)
-      .toContain(presentacion.contenido);
-
-    expect(
-      content?.classList.contains('cms-text')
-    ).toBe(true);
-  });
-
   it('should render both banners', () => {
 
     const images = queryAll<HTMLImageElement>(

@@ -78,8 +78,8 @@ describe('AfiliadosService', () => {
 
     expect(contentfulMock.getEntries).toHaveBeenCalledWith({
       content_type: 'afiliados',
-      select: ['sys.id', 'fields.nombreAfiliado', 'fields.logo'],
-      order: ['fields.nombreAfiliado', 'sys.id'],
+      select: ['sys.id', 'fields.nombreAfiliado', 'fields.logo', 'fields.orden'],
+      order: ['fields.orden', 'sys.id'],
       include: 1,
       limit: 100,
     });

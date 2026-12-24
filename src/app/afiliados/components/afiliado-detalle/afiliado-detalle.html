@@ -51,7 +51,8 @@
             {{ afiliado.nombre }}
         </h3>
 
-        <div class="afiliado-contenido cms-text">{{ afiliado.contenido }}</div>
+        <div class="afiliado-contenido cms-text" [innerHTML]="afiliado.contenido | markdown">
+        </div>
 
     </article>
 

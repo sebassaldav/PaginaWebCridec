@@ -12,10 +12,12 @@ import { Video } from '../../models/video.model';
 
 import { getYoutubeVideoUrls } from '../../utils/youtube-url.util';
 
+import { MarkdownPipe } from '../../../shared/pipes/markdown.pipe';
+
 @Component({
   selector: 'app-videoteca',
   standalone: true,
-  imports: [AsyncPipe],
+  imports: [AsyncPipe, MarkdownPipe],
   templateUrl: './videoteca.html',
   styleUrl: './videoteca.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
