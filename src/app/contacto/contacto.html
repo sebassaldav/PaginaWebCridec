@@ -150,11 +150,8 @@
 
             <h3>Horario de atención</h3>
 
-            <p class="cms-text">
-
-              {{ contacto.horarioAtencion }}
-
-            </p>
+            <div class="cms-text" [innerHTML]="contacto.horarioAtencion | markdown">
+            </div>
 
           </div>
 

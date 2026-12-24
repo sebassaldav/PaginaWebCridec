@@ -14,10 +14,12 @@ import type { MediaAsset } from '../../../shared/models/media-asset.model';
 
 import { getContentfulImageUrl } from '../../../shared/utils/contentful-image.util';
 
+import { MarkdownPipe } from '../../../shared/pipes/markdown.pipe';
+
 @Component({
   selector: 'app-afiliado-detalle',
 
-  imports: [AsyncPipe, MatDialogModule],
+  imports: [AsyncPipe, MatDialogModule, MarkdownPipe],
 
   templateUrl: './afiliado-detalle.html',
 

@@ -27,9 +27,9 @@ export class AfiliadosService {
       .getEntries<AfiliadoSkeleton>({
         content_type: 'afiliados',
 
-        select: ['sys.id', 'fields.nombreAfiliado', 'fields.logo'],
+        select: ['sys.id', 'fields.nombreAfiliado', 'fields.logo', 'fields.orden'],
 
-        order: ['fields.nombreAfiliado', 'sys.id'],
+        order: ['fields.orden', 'sys.id'],
 
         include: 1,
 

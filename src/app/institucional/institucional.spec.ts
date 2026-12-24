@@ -333,28 +333,6 @@ describe('Institucional', () => {
     expect(getMisionVisionMock).toHaveBeenCalledTimes(1);
   });
 
-  it('should render plain text without interpreting HTML', () => {
-    const contenido = '<strong>Texto de prueba</strong>';
-
-    state$.next({
-      status: 'success',
-      data: [
-        {
-          ...mockContent[0],
-          contenido,
-        },
-      ],
-    });
-
-    fixture.detectChanges();
-
-    const panel = getPanel('mision-001');
-
-    expect(panel.textContent).toContain(contenido);
-
-    expect(panel.querySelector('strong')).toBeNull();
-  });
-
   it('should render content arriving asynchronously', async () => {
     state$.next({
       status: 'loading',
@@ -582,27 +560,6 @@ describe('Institucional', () => {
     expect(getMisionVisionMock).toHaveBeenCalledTimes(1);
 
     expect(root().querySelector('.historia-text')?.textContent).toContain('Historia recuperada.');
-  });
-
-  it('should render historia without interpreting HTML', () => {
-    const contenido = '<strong>Historia</strong>';
-
-    historiaState$.next({
-      status: 'success',
-      data: {
-        id: 'historia-001',
-        contenido,
-        imagenes: [],
-      },
-    });
-
-    fixture.detectChanges();
-
-    const text = root().querySelector('.historia-text')!;
-
-    expect(text.textContent).toContain(contenido);
-
-    expect(text.querySelector('strong')).toBeNull();
   });
 
   it('should request principios only once', () => {

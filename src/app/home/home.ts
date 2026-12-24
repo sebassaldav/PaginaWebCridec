@@ -34,13 +34,16 @@ import {
   MediaAsset
 } from '../shared/models/media-asset.model';
 
+import { MarkdownPipe } from '../shared/pipes/markdown.pipe';
+
 @Component({
   selector: 'app-home',
 
   imports: [
     RouterModule,
     AsyncPipe,
-    NoticiaCard
+    NoticiaCard, 
+    MarkdownPipe
   ],
 
   templateUrl: './home.html',
